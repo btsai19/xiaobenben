@@ -1,4 +1,4 @@
-const V='xbb-794c4c3e',FILES=['./','index.html','jspdf.umd.min.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='xbb-151c0109',FILES=['./','index.html','jspdf.umd.min.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('xbb-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 /* network first so updates arrive, saved copy when offline */
