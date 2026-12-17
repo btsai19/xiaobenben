@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小本本</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小本本">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#171e4f">
+<meta name="claude:search" content="簡單的台幣手機記帳本。可以開不同帳本和子帳本記旅行或假期，有預算、分類圓餅圖、代付款項的待收清單、明細匯出和外觀設定。">
+<style>
+/* layout: summary card with book switcher, list, 3-tab bar with sliding pill, floating add button, bottom sheets */
+:root{--al:#2b3a8c;--ad:#8d9cf5;--acc:var(--al);--on:#fff;--bg:#f3f4f8;--card:#fff;--ink:#181c2b;--sub:#6b7187;--line:#eaecf3;--seal:#c4302b;--num:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;--c7:#6a4ce2;--c8:#ec4647;color-scheme:light}
+:root[data-accent="green"]{--al:#1d6b50;--ad:#6fcfa8}
+:root[data-accent="rose"]{--al:#a8375f;--ad:#f394b4}
+:root[data-accent="brown"]{--al:#7a5230;--ad:#dcb08a}
+:root[data-accent="black"]{--al:#23252d;--ad:#e4e6ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-mode="light"]){--acc:var(--ad);--on:#10142e;--bg:#0f1118;--card:#1a1d29;--ink:#eceef7;--sub:#969cb4;--line:#2a2e3f;--seal:#ff7b72;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263;color-scheme:dark}}
+:root[data-theme="dark"]:not([data-mode="light"]),:root[data-mode="dark"]{--acc:var(--ad);--on:#10142e;--bg:#0f1118;--card:#1a1d29;--ink:#eceef7;--sub:#969cb4;--line:#2a2e3f;--seal:#ff7b72;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"PingFang TC",sans-serif;overflow-x:hidden}
+main{max-width:460px;margin:0 auto;min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(170px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;transition:transform .12s,background-color .25s,color .25s,border-color .2s}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cover{background:var(--al);color:#fff;border-radius:26px;padding:16px 20px 20px;transition:background-color .35s}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#book{background:#8883;border-radius:99px;padding:5px 14px;font-weight:700;font-size:14px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit}
+#gear{color:inherit;display:grid;place-items:center;width:34px;height:34px}
+.cover p{margin:0;font-size:14px;opacity:.8}
+.total{font:700 44px/1.2 var(--num);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#budget{margin-top:8px;font-size:13px}
+.meter{height:7px;border-radius:9px;background:#8885;overflow:hidden;margin-bottom:4px}
+.meter i{display:block;height:100%;background:currentColor;border-radius:9px;transition:width .6s ease}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mini>*{background:#8883;border-radius:14px;padding:9px 12px;text-align:left;min-width:0;color:inherit}
+.mini span{display:block;font-size:12px;opacity:.8}
+.mini b{font:700 18px var(--num);overflow-wrap:anywhere}
+.group{background:var(--card);border-radius:20px;overflow:hidden;margin-bottom:6px}
+.day{display:flex;justify-content:space-between;gap:10px;margin:18px 6px 6px;font-size:13px;color:var(--sub)}
+.rec{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.rec:first-child{border-top:0}
+.tap{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
+.tap:active{transform:scale(.98)}
+.ic{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;color:var(--k);background:color-mix(in srgb,var(--k) 15%,transparent)}
+.ic svg{width:21px;height:21px}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.amt{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.sub{color:var(--sub);font-size:13px}
+.person{display:flex;align-items:center;gap:12px;width:100%;padding:14px;text-align:left}
+.person:active,.line:active{transform:scale(.98)}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);display:grid;place-items:center;font-weight:700}
+.pill{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);border-radius:99px;padding:5px 13px;font-size:14px;font-weight:600;white-space:nowrap}
+.all{display:block;width:100%;padding:12px;border-top:1px solid var(--line);color:var(--acc);font-weight:600}
+.seal{flex:none;width:30px;height:30px;border:2px solid var(--seal);color:var(--seal);border-radius:7px;display:grid;place-items:center;font:700 16px/1 serif;transform:rotate(-12deg)}
+.empty{text-align:center;color:var(--sub);padding:48px 16px}
+.share{display:block;width:100%;padding:12px;margin-top:10px;border:1.5px solid var(--acc);border-radius:16px;color:var(--acc);font-weight:600}
+h2.page{font-size:18px;margin:20px 6px 10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{position:relative;max-width:460px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);height:66px}
+nav button{position:relative;font-size:12px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button.on{color:var(--acc);font-weight:700}
+#ink{position:absolute;top:8px;bottom:8px;left:0;width:33.333%;transition:transform .32s cubic-bezier(.3,1.3,.5,1)}
+#ink::after{content:"";position:absolute;inset:0 22px;border-radius:16px;background:color-mix(in srgb,var(--acc) 13%,transparent)}
+#open{position:fixed;right:max(18px,calc(50% - 212px));bottom:calc(84px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:22px;background:var(--acc);color:var(--on);display:grid;place-items:center;box-shadow:0 8px 22px #0005}
+#open svg{width:30px;height:30px;stroke-width:2.4}
+dialog{border:0;padding:20px;background:var(--card);color:var(--ink);width:min(460px,100%);max-width:100%;overflow-x:hidden}
+dialog::backdrop{background:#0a0c1699;animation:fade .25s}
+.sheet{margin:auto auto 0;border-radius:26px 26px 0 0;padding-top:8px;padding-bottom:calc(20px + env(safe-area-inset-bottom));max-height:94%}
+.sheet[open]{animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
+#ask{border-radius:20px;width:min(320px,calc(100% - 48px));text-align:center}
+#out{margin:auto;border-radius:20px;width:min(420px,calc(100% - 24px));max-height:92%}
+#ask[open],#out[open]{animation:pop .25s cubic-bezier(.3,1.4,.5,1)}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes pop{from{transform:scale(.88);opacity:0}}
+@keyframes fade{from{opacity:0}}
+:root.still *,:root.still ::backdrop{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
+dialog h2{font-size:18px;margin:0}
+#preview{width:100%;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+#preview img{display:block;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.x{color:var(--sub);font-size:20px;width:32px;height:32px}
+input:not([type=checkbox]),select{width:100%;min-width:0;height:46px;background:var(--bg);border:1px solid transparent;border-radius:14px;padding:0 13px}
+.f{margin-bottom:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.money{display:flex;align-items:center;justify-content:center;gap:6px;border-bottom:2px solid var(--line);margin-bottom:12px}
+.money span{font:700 20px var(--num);color:var(--sub)}
+#amt::-webkit-outer-spin-button,#amt::-webkit-inner-spin-button{-webkit-appearance:none}
+input:not([type=checkbox])#amt{-moz-appearance:textfield;font:700 40px var(--num);background:none;border-radius:0;width:6ch;height:56px;padding:0;text-align:center}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:11px;background:var(--card);box-shadow:0 1px 4px #0003;transition:transform .3s cubic-bezier(.3,1.25,.5,1)}
+.seg button{position:relative;padding:7px 2px;font-weight:600;font-size:15px;color:var(--sub)}
+.seg button.on{color:var(--ink)}
+#cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+#cats button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;padding:6px 0;border-radius:14px;border:2px solid transparent}
+#cats button.on{border-color:var(--k);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;height:36px;padding-top:6px;scrollbar-width:none}
+.chips button{flex:none;background:var(--bg);border-radius:99px;padding:3px 13px;font-size:13px;white-space:nowrap}
+/* fixed-height area so switching type never moves the form */
+.swap{display:grid;height:128px}
+.swap>*{grid-area:1/1;transition:opacity .25s,transform .25s,visibility .25s}
+.swap>.off{opacity:0;visibility:hidden;transform:translateX(18px)}
+.hint{display:grid;place-items:center;text-align:center;border:1.5px dashed var(--line);border-radius:16px;margin-bottom:10px;color:var(--sub);font-size:14px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.big{width:100%;background:var(--acc);color:var(--on);border-radius:16px;padding:14px;font-weight:700}
+.danger{width:100%;color:var(--seal);padding:12px 0 0;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.two button{padding:12px;border-radius:12px;background:var(--bg);font-weight:600}
+#yes{background:var(--seal);color:#fff}
+#yes.ok{background:var(--acc);color:var(--on)}
+.line{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;border-radius:14px;margin-bottom:6px;background:var(--bg);border:2px solid transparent}
+.line.on{border-color:var(--acc)}
+.line.kid{margin-left:22px;width:calc(100% - 22px)}
+.edit{color:var(--sub);padding:6px 8px;font-size:13px}
+.row{display:flex;gap:6px;align-items:center}
+.row .line{flex:1;min-width:0}
+.label{display:block;font-size:13px;color:var(--sub);margin:12px 2px 6px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{padding:8px 14px;border-radius:99px;background:var(--bg);border:2px solid transparent;font-size:14px}
+.opts button.on{border-color:var(--acc);font-weight:700}
+.opts button.sw{width:40px;height:40px;padding:0;border-radius:50%;background:var(--k);border:3px solid var(--card);outline:2px solid transparent}
+.opts button.sw.on{outline-color:var(--ink)}
+#toast{position:fixed;left:16px;right:92px;bottom:calc(90px + env(safe-area-inset-bottom));max-width:360px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;font-size:14px;animation:pop .25s}
+#undo{font-weight:700;text-decoration:underline;white-space:nowrap}
+.err{color:var(--seal);font-size:14px;margin:6px 0 0;min-height:1.5em;text-align:center}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 10px}
+.filters button{background:var(--card);border-radius:99px;padding:6px 14px;font-size:14px}
+.filters button.on{background:var(--acc);color:var(--on);font-weight:600}
+.range{display:flex;gap:8px;margin-bottom:10px}
+.range input:not([type=checkbox]){background:var(--card)}
+.panel{background:var(--card);border-radius:20px;padding:16px;margin-bottom:10px}
+.panel h2{font-size:15px;margin:0 0 12px}
+.donut{display:block;width:200px;margin:0 auto 14px}
+.donut circle{transition:stroke-dasharray .7s ease}
+.donut text{fill:var(--ink);font:700 15px var(--num)}
+.donut text.s{fill:var(--sub);font:400 8px system-ui}
+.leg{display:flex;align-items:center;gap:12px;padding:8px 0}
+.track{height:5px;border-radius:9px;background:var(--line);margin-top:4px}
+.track i{display:block;height:100%;border-radius:9px;background:var(--k);transition:width .7s ease}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line)}
+.bars button{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.bars button:active{transform:none}
+.bars i{display:block;width:100%;max-width:24px;background:var(--acc);border-radius:4px 4px 0 0;transition:height .6s ease,opacity .2s;opacity:.55}
+.bars button.on i{opacity:1}
+.axis{display:flex;justify-content:space-between}
+.bar .l{display:flex;align-items:center;gap:6px;min-width:0}
+#back,#bmore{color:inherit;background:#8883;border-radius:99px;width:34px;height:34px;display:grid;place-items:center;flex:none;font-size:20px;line-height:1}
+#htitle{font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.swipe{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-top:1px solid var(--line)}
+.swipe:first-child{border-top:0}
+.swipe>.front{position:relative;background:var(--card);touch-action:pan-y;transition:transform .25s cubic-bezier(.2,.9,.3,1),opacity .2s}
+.swipe>.front.drag{transition:none}
+.swipe>.kill{position:absolute;top:0;bottom:0;right:0;width:88px;background:var(--seal);color:#fff;font-weight:700;visibility:hidden}
+.swipe.open>.kill{visibility:visible}
+.swipe .rec{border-top:0}
+.cardwrap{border-radius:20px;border:0;margin-bottom:10px}
+.cardwrap:first-child{border:0}
+.bcard{display:block;width:100%;text-align:left;padding:15px 16px}
+.bcard .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.bcard b{font-size:17px;overflow-wrap:anywhere}
+.bcard .meter{background:var(--line);margin:10px 0 0;color:var(--acc)}
+.sec{display:flex;justify-content:space-between;margin:20px 6px 8px;font-size:13px;color:var(--sub)}
+.newb{display:block;width:100%;padding:14px;border:1.5px dashed color-mix(in srgb,var(--acc) 55%,transparent);border-radius:20px;color:var(--acc);font-weight:700;margin-bottom:6px}
+.steps{display:grid}
+.step{grid-area:1/1;min-width:0;transition:transform .3s cubic-bezier(.25,.9,.3,1),opacity .25s,visibility .3s;display:flex;flex-direction:column}
+#step1.off{transform:translateX(-40%);opacity:0;visibility:hidden}
+#step2.off{transform:translateX(40%);opacity:0;visibility:hidden}
+.screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:120px}
+.screen output{font:700 56px var(--num);max-width:100%;overflow-wrap:anywhere;text-align:center}
+.screen output.zero{color:var(--sub);opacity:.5}
+#sum{min-height:1.5em;color:var(--sub);font-size:14px}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pad button{height:62px;border-radius:18px;background:var(--bg);font:600 25px var(--num);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pad button:active{transform:scale(.9);background:var(--line)}
+.pad .go{grid-row:span 2;height:auto;background:var(--acc);color:var(--on);font-size:30px}
+.pad .go:active{background:var(--acc)}
+#amtBtn{display:block;margin:0 auto 12px;font:700 36px var(--num);border-bottom:2px solid var(--line);padding:0 20px}
+.menu button{display:block;width:100%;padding:14px;border-radius:14px;background:var(--bg);margin-bottom:8px;font-weight:600}
+.menu button.red{color:var(--seal)}
+#burst{position:fixed;left:50%;top:42%;pointer-events:none;z-index:5;background:var(--card);border-radius:28px;padding:18px 28px;box-shadow:0 14px 40px #0005;text-align:center;opacity:0;transform:translate(-50%,-50%)}
+#burst svg{width:64px;height:64px;fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#burst b{display:block;font:700 24px var(--num)}
+.topbar{display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 10px}
+.topbar h1{flex:1;min-width:0;margin:0;font-size:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.home .topbar h1{font-size:28px}
+.topbar button{flex:none;min-width:40px;height:40px;border-radius:14px;background:var(--card);display:grid;place-items:center;font-size:22px;line-height:1}
+.topbar #back{width:auto;white-space:nowrap;display:flex;align-items:center;gap:2px;padding:0 14px 0 8px;font-size:15px;font-weight:700;color:var(--acc)}
+.home .cover,.home nav,.home #open{display:none}
+.home main{padding-bottom:40px}
+.home #toast{right:16px;bottom:24px}
+.bcard2{display:flex;align-items:center;gap:14px;padding:16px 8px 16px 16px}
+.bcard2 .go2{display:flex;align-items:center;gap:14px;flex:1;min-width:0;text-align:left}
+.bcard2 b{display:block;font-size:17px;overflow-wrap:anywhere}
+.bcard2 .more{width:40px;height:40px;color:var(--sub);font-size:20px;flex:none}
+.subs{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px;scrollbar-width:none}
+.subs button{flex:none;background:var(--card);border-radius:99px;padding:7px 15px;font-size:14px;white-space:nowrap;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.subs button.on{background:var(--acc);color:var(--on);font-weight:700}
+.subs button.add{background:none;border:1.5px dashed color-mix(in srgb,var(--acc) 55%,transparent);color:var(--acc);font-weight:700}
+.leg{width:100%;text-align:left}
+.drill{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:6px}
+#burst{width:190px;padding:24px 16px 18px;top:45%}
+#burst svg{width:92px;height:92px;stroke-width:4.5;margin:0 auto 8px;display:block}
+#burst circle{opacity:.95}
+#burst .halo{stroke-width:2;transform-origin:center;transform-box:fill-box}
+.field{width:100%;min-width:0;height:46px;background:var(--bg);border-radius:14px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden}
+.field::after{content:"▾";color:var(--sub);font-size:12px}
+.range .field{background:var(--card)}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:42px;height:25px;margin:0;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .25s}
+input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+input[type=checkbox]:checked{background:var(--acc)}
+input[type=checkbox]:checked::after{transform:translateX(17px)}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calhead button{width:40px;height:40px;border-radius:14px;background:var(--bg);font-size:20px}
+.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.week{font-size:12px;color:var(--sub);margin-bottom:4px}
+.days{grid-auto-rows:44px;height:284px;align-content:start}
+.days button{border-radius:14px;font:600 16px var(--num)}
+.days button.today{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.days button.on{background:var(--acc);color:var(--on)}
+#num output{display:block;text-align:center;font:700 40px var(--num);margin:6px 0 14px}
+#burst{will-change:transform,opacity}
+.seg{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:1fr}
+#kinds i{width:calc((100% - 8px)/4)}
+.view{display:flex;gap:4px;background:var(--line);border-radius:12px;padding:3px;width:max-content;margin:14px 0 0 auto}
+.view button{padding:4px 14px;border-radius:9px;font-size:13px;color:var(--sub)}
+.view button.on{background:var(--card);color:var(--ink);font-weight:700}
+.cal{background:var(--card);border-radius:20px;padding:12px 8px;margin-top:10px}
+.cal .calhead{padding:0 6px}
+.cal .days{grid-auto-rows:50px;height:auto;gap:3px}
+.cal .days button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;min-width:0}
+.cal .days small{font:500 10px var(--num);opacity:.75;white-space:nowrap}
+.cal .days button.has:not(.on){background:color-mix(in srgb,var(--acc) 10%,transparent)}
+#fav .row{margin-bottom:8px}
+#fav .line{margin:0}
+#igrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+#igrid button{aspect-ratio:1;border-radius:14px;background:var(--bg);display:grid;place-items:center;border:2px solid transparent}
+#igrid button.on{border-color:var(--acc)}
+#igrid svg{width:22px;height:22px}
+nav div{grid-template-columns:repeat(4,1fr)}
+#ink{width:25%}
+#ink::after{inset:0 12px}
+#hnav{display:none}
+#hnav div{grid-template-columns:1fr 1fr}
+.home #hnav{display:block}
+.home main{padding-bottom:110px}
+.home #toast{bottom:84px}
+.booktab .cover,.booktab #open{display:none}
+.topbar #bshare{display:flex;align-items:center;gap:5px;padding:0 14px;font-size:15px;font-weight:700;color:var(--acc);white-space:nowrap}
+.set{padding:4px 16px 16px;margin-top:12px}
+.rows button{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;text-align:left}
+.rows button+button{border-top:1px solid var(--line)}
+.rows b{display:block}
+.rows .grow{flex:1;min-width:0}
+.rows em{font-style:normal;color:var(--sub);font-size:20px}
+.rows .red{color:var(--seal)}
+#share .rows{margin-top:12px;background:var(--bg);border-radius:18px;overflow:hidden}
+#shot{width:100%;max-width:480px;height:100%;max-height:100%;margin:auto;border:0;padding:0;background:#111319;color:#fff}
+#shot[open]{display:flex;flex-direction:column}
+#shot .bar{display:flex;gap:8px;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#shot .bar button{flex:1;padding:13px;border-radius:14px;background:#ffffff1f;color:#fff;font-weight:700}
+#shot .bar button.main{background:#fff;color:#111319}
+#shot .bar button[hidden]{display:none}
+#frame{flex:1;min-height:0;overflow:auto;display:flex;padding:14px}
+#pimg{margin:auto;width:100%;height:100%;object-fit:contain}
+#frame.tall #pimg{height:auto;margin:0;align-self:flex-start}
+#ohint{margin:0;padding:0 14px;text-align:center;font-size:13px;color:#ffffffaa}
+#burst.gone svg{stroke:var(--seal)}
+#burst b{white-space:nowrap}
+#toast{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active{scale:.95}
+.still button:active{scale:1}
+#amtView span{display:inline-block}
+#tDue .badge{position:absolute;top:8px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--seal);color:#fff;font:700 11px/17px var(--num);font-style:normal;text-align:center}
+.find{display:flex;gap:8px;align-items:center;margin-top:14px}
+.find input{flex:1;min-width:0;margin:0;height:36px;padding:0 13px;font-size:14px}
+.find .view{margin:0;flex:none}
+.swipe,.subs button{transition:scale .25s cubic-bezier(.3,1.6,.5,1)}
+.swipe.pressing,.subs button.pressing{scale:.95;transition:scale .42s ease-out .08s}
+.swipe.lifted,.subs button.lifted{scale:.97;box-shadow:inset 0 0 0 2px var(--acc)}
+.still .pressing,.still .lifted{scale:1}
+#menu.pop{position:fixed;margin:0;inset:auto;width:216px;min-height:0;max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;padding:6px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 14px 40px #0004;transform:none}
+#menu.pop[open]{animation:popin .22s cubic-bezier(.3,1.4,.5,1)}
+.still #menu.pop[open]{animation:none}
+#menu.pop::backdrop{background:#0002;animation:none}
+#menu.pop .grab,#menu.pop .top{display:none}
+#menu.pop button{margin:0;padding:11px 12px;border-radius:12px;background:none;text-align:left;font-size:15px}
+#menu.pop button:active{background:var(--bg);scale:1}
+#menu.pop button+button{border-top:1px solid var(--line);border-radius:0}
+@keyframes popin{from{opacity:0;scale:.6}}
+html:not(.kb) :is(button,dialog):focus:not(.sw){outline:none}
+.topbar{position:sticky;top:0;z-index:3;background:var(--bg);margin:calc(-16px - env(safe-area-inset-top)) -16px 6px;padding:calc(12px + env(safe-area-inset-top)) 16px 6px}
+#mtot{font:700 17px var(--num);color:var(--acc);white-space:nowrap;opacity:0;translate:0 8px;transition:opacity .2s,translate .2s;pointer-events:none}
+.scrolled:not(.home):not(.booktab) #mtot{opacity:1;translate:0 0}
+.scrolled .topbar{box-shadow:0 1px 0 var(--line)}
+#serr{margin:8px 6px 0;text-align:center}
+#serr:empty{display:none}
+/* brand */
+.logo svg{display:block;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.logo .pg{fill:#fff;stroke:#2b3a8c;stroke-width:2}
+.logo .sp{stroke:#8d9cf5;stroke-width:4}
+.logo .ln{stroke:#2b3a8c;stroke-width:2.6}
+.logo .co{fill:#f2a600}
+.logo .ck{stroke:#fff;stroke-width:2.8}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+@keyframes drop{from{opacity:0;scale:.5;translate:0 24px}}
+@keyframes draw{from{stroke-dashoffset:1;opacity:0}}
+@keyframes rise{from{opacity:0;translate:0 12px}}
+
+/* home: notebook covers that fill the screen */
+.topbar #menuBtn svg{width:24px;height:24px}
+.home .topbar{margin-bottom:10px}
+.home .topbar h1{display:flex;align-items:center;gap:8px;font-size:24px}
+.home .topbar h1 .logo{width:34px;height:34px}
+.home main{padding-bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+
+/* inside a ledger: one full-width colour block to the top of the screen */
+:root{--head:var(--al)}
+body:not(.home) .topbar{background:var(--head);color:#fff;margin-bottom:0;box-shadow:none}
+body:not(.home) .topbar button,body:not(.home) .topbar #back,body:not(.home) .topbar #bshare{background:#ffffff26;color:#fff}
+body:not(.home) .topbar #mtot{color:#fff}
+body:not(.home) .cover{background:var(--head);margin:0 -16px;border-radius:0 0 32px 32px;padding:10px 22px 24px}
+body:not(.home) .total{font-size:52px}
+.booktab .topbar{border-radius:0 0 24px 24px}
+@media (min-width:760px){
+  main{max-width:720px}
+  body:not(.home) .topbar,body:not(.home) .cover{margin-left:0;margin-right:0}
+  body:not(.home) .cover{border-radius:0 0 32px 32px}
+}
+
+/* side menu */
+#drawer{margin:0;padding:0;border:0;width:min(82%,330px);height:100%;max-height:100%;background:var(--card);color:var(--ink);border-radius:0 28px 28px 0;overflow:auto}
+#drawer[open]{animation:fromleft .28s cubic-bezier(.2,.9,.3,1)}
+.still #drawer[open]{animation:none}
+@keyframes fromleft{from{translate:-100% 0}}
+.dhead{display:flex;align-items:center;gap:12px;padding:calc(22px + env(safe-area-inset-top)) 20px 22px;background:#2b3a8c;color:#fff}
+.dhead .logo{width:52px;height:52px}
+.dhead b{display:block;font-size:22px}
+.dhead span{font-size:13px;opacity:.75}
+#drawer nav{display:block;position:static;border:0;background:none;padding:12px}
+#drawer nav button{flex-direction:row;justify-content:flex-start;gap:14px;width:100%;padding:15px 12px;border-radius:16px;font-size:16px;font-weight:600;color:var(--ink)}
+#drawer nav button:active{background:var(--bg)}
+#drawer nav button svg{color:var(--acc)}
+#drawer>.sub{padding:0 22px 22px}
+
+#cats.few{grid-template-columns:repeat(3,1fr)}
+.catrow{display:flex;align-items:center;gap:12px;padding:8px 0}
+.catrow .name{flex:1;display:flex;align-items:center;gap:12px;text-align:left;min-width:0}
+.catrow .act{flex:none;padding:6px 14px;border-radius:99px;background:var(--bg);font-size:13px;font-weight:700}
+.catrow.off .name{opacity:.55}
+.tips p{margin:0 0 14px}
+.tips b{display:block}
+.home #toast{bottom:24px}
+/* fewer words */
+#burst b:empty{display:none}
+#burst b:empty~*,#burst.mute svg{margin-bottom:0}
+#burst.mute{width:140px;padding:24px}
+.hint{visibility:visible;border:0;font-size:0}
+.hint::after{content:none}
+.hint.off{visibility:hidden}
+.rows button{min-height:56px}
+.blank{display:flex;justify-content:center;padding:44px 0}
+.blank .logo{width:92px;height:92px;opacity:.35;filter:grayscale(.6);animation:float 3s ease-in-out infinite}
+.clear svg{width:88px;height:88px;fill:none;stroke:var(--acc);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.clear path,.clear circle{stroke-dasharray:1;animation:draw .7s ease-out backwards}
+.clear path{animation-delay:.45s}
+@keyframes float{50%{translate:0 -10px}}
+#open.pulse::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--acc);animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{opacity:.8}to{opacity:0;scale:1.6}}
+.still .blank .logo,.still #open.pulse::after,.still .clear *{animation:none}
+@media (prefers-reduced-motion:reduce){.blank .logo,#open.pulse::after,.clear *{animation:none!important}}
+
+/* ledger header: depth + the last seven days */
+body:not(.home) .cover{background:linear-gradient(180deg,var(--head),color-mix(in srgb,var(--head) 72%,#000));position:relative;overflow:hidden;box-shadow:0 14px 28px -18px color-mix(in srgb,var(--head) 80%,#000)}
+body:not(.home) .cover::after{content:"";position:absolute;right:-70px;top:-60px;width:220px;height:220px;border-radius:50%;background:#ffffff10;pointer-events:none}
+body.booktab .cover{display:none}
+
+/* floating tab bar */
+nav[aria-label="主選單"]{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:0;border:1px solid var(--line);border-radius:24px;box-shadow:0 10px 30px -10px #0004;max-width:460px;margin:auto}
+nav[aria-label="主選單"] div{height:62px}
+#open{bottom:calc(88px + env(safe-area-inset-bottom))}
+body:not(.home) #toast{bottom:calc(94px + env(safe-area-inset-bottom))}
+#toast:has(#tmsg:empty){left:auto;right:92px;width:max-content}
+/* home: a quiet shelf of small notebooks */
+.home .topbar{justify-content:center;position:relative;background:var(--bg)}
+.home .topbar #menuBtn{position:absolute;left:10px;background:none}
+.home .topbar h1{flex:none;font-size:17px;letter-spacing:.14em;gap:8px}
+.home .topbar h1 .logo{width:24px;height:24px}
+.home.scrolled .topbar{box-shadow:none}
+.home #list{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px 22px;align-content:start;width:100%;max-width:420px;margin:0 auto;padding:20px 8px 0}
+.home #list.solo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:0 0 56px}
+.home .cardwrap{display:flex;margin:0;aspect-ratio:3/4;position:relative;overflow:hidden;color:#fff;background:var(--k);border-radius:6px 18px 18px 6px;box-shadow:0 18px 30px -18px #000a,inset 0 0 0 1px #ffffff14;transition:scale .25s cubic-bezier(.3,1.6,.5,1)}
+.home #list.solo .cardwrap{width:min(68%,270px)}
+.book{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;text-align:left;padding:18px 18px;color:inherit;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.book small{font:600 11px var(--num);letter-spacing:.12em;opacity:.6}
+.book b{font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+.solo .book b{font-size:26px}
+.book .owe{position:absolute;left:18px;top:18px;width:8px;height:8px;border-radius:50%;background:#ffcf5c}
+.home .cardwrap .more{position:absolute;top:6px;right:8px;width:36px;height:36px;background:none;color:#fff;opacity:.6;font-size:18px;z-index:1}
+.home .newb{display:grid;place-items:center;margin:0;padding:0;aspect-ratio:3/4;border:1.5px dashed var(--line);border-radius:6px 18px 18px 6px;color:var(--sub);font-size:28px;font-weight:300;line-height:1}
+.home #list.solo .newb{width:52px;height:52px;aspect-ratio:1;border:0;border-radius:50%;background:var(--card);box-shadow:0 6px 18px -8px #0006;color:var(--acc)}
+@media (min-width:760px){.home #list:not(.solo){max-width:720px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+/* custom covers */
+.home .cardwrap[data-style],#look2 .nb[data-style]{background-color:var(--k)}
+[data-style=stripe]{background-image:repeating-linear-gradient(115deg,#ffffff17 0 10px,transparent 10px 26px)!important}
+[data-style=dot]{background-image:radial-gradient(#ffffff40 2.2px,transparent 2.8px)!important;background-size:20px 20px}
+[data-style=grid]{background-image:linear-gradient(#ffffff38 1px,transparent 1px),linear-gradient(90deg,#ffffff38 1px,transparent 1px)!important;background-size:22px 22px}
+[data-style=wave]{background-image:radial-gradient(circle at 50% 100%,transparent 9px,#ffffff2b 10px 11px,transparent 12px)!important;background-size:28px 16px}
+[data-style=photo]{background-size:cover!important;background-position:center}
+.home .cardwrap[data-style=photo] .book{background:linear-gradient(transparent 45%,#000a)}
+#look2{display:flex;gap:14px;align-items:center;margin:14px 0 4px}
+#look2 .nb{flex:none;width:84px;aspect-ratio:3/4;border-radius:4px 12px 12px 4px;position:relative;box-shadow:0 10px 18px -10px #000a;transition:background-color .3s}
+#look2 .pick{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+#swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center}
+#swatches button{width:32px;height:32px;border-radius:50%;background:var(--k);outline:2px solid transparent;outline-offset:2px;transition:scale .2s}
+#swatches button.on{outline-color:var(--ink,currentColor);scale:1.05}
+#styles{display:flex;gap:6px;flex-wrap:wrap}
+#styles button{background:var(--bg);border-radius:99px;padding:5px 11px;font-size:13px}
+#styles button.on{background:var(--acc);color:var(--on)}
+.newb:active,#styles button:active,#swatches button:active{scale:.92}
+#styles button.own{flex:1 0 100%;display:flex;align-items:center;gap:10px;margin-top:4px;padding:7px 14px 7px 8px;border-radius:14px;background:none;border:1.5px dashed color-mix(in srgb,var(--acc) 55%,transparent);color:var(--acc);font-weight:700;text-align:left}
+#styles button.own.on{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+#styles .own i{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 12%,transparent) center/cover}
+#styles .own svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#styles .own span{flex:1;font-size:14px}
+#styles .own em{font-style:normal;font-size:18px;font-weight:400}
+/* type switcher */
+#kinds{padding:4px}
+#kinds button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px 7px;line-height:1.3}
+#kinds svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:2px;transition:scale .3s cubic-bezier(.3,1.8,.5,1)}
+#kinds button b{font-size:14px}
+#kinds small{font-size:10px;font-weight:500;opacity:.65}
+#kinds button.on{color:var(--on)}
+#kinds button.on svg{scale:1.15}
+#kinds i{background:var(--acc)}
+/* sheet is exactly as tall as what is in it */
+.steps{align-items:start;transition:height .28s cubic-bezier(.25,.9,.3,1);overflow:hidden}
+.swap{display:grid;grid-template-rows:1fr;height:auto;transition:grid-template-rows .28s,opacity .2s,visibility .28s}
+.swap>*{min-height:0;overflow:hidden}
+.swap.off{grid-template-rows:0fr;opacity:0;visibility:hidden;transform:none}
+#whoBox{padding-bottom:10px}
+#step2 .err:empty{display:none}
+#step2 #add{margin-top:6px}
+.still .steps,.still .swap{transition:none}
+.chips:empty{height:0;padding:0}
+/* opening */
+#splash{position:fixed;inset:0;z-index:50;overflow:hidden;color:#fff;background:#171e4f}
+#splash .glow{position:absolute;inset:-25%;background:radial-gradient(42% 30% at 50% 42%,#5366d0,transparent 72%),radial-gradient(40% 28% at 66% 70%,#4a3a9a80,transparent 70%);animation:sp-glow 2.4s ease-out both}
+#splash .stage{position:absolute;inset:0}
+#splash .nbk{position:absolute;left:50%;top:42%;width:132px;height:176px;margin:-88px 0 0 -66px;animation:sp-rise .75s cubic-bezier(.16,.84,.28,1) backwards,sp-shift .75s cubic-bezier(.65,0,.3,1) .75s forwards,sp-dive .7s cubic-bezier(.75,0,.2,1) 2.05s forwards}
+#splash .leaf{position:absolute;inset:0;border-radius:6px 18px 18px 6px}
+#splash .paper{background:#fdfbf5;box-shadow:0 28px 48px -20px #000a;animation:sp-tint .5s ease-in 2.2s forwards}
+#splash .paper svg{width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round;animation:sp-gone .25s ease 2.15s forwards}
+#splash .l{stroke:#c3c9e6;stroke-width:4.5;stroke-dasharray:1;animation:sp-draw .35s ease-out 1.25s backwards}
+#splash .l:nth-child(2){animation-delay:1.33s}#splash .l:nth-child(3){animation-delay:1.41s}
+#splash .seal{fill:#f2a600;transform-origin:68px 100px;animation:sp-stamp .4s cubic-bezier(.3,1.5,.5,1) 1.5s backwards}
+#splash .ok{stroke:#fff;stroke-width:5;stroke-dasharray:1;animation:sp-draw .3s ease-out 1.68s backwards}
+#splash .inside{left:auto;right:100%;width:100%;transform-origin:right center;border-radius:18px 4px 4px 18px;background:linear-gradient(270deg,#dedbd0,#f8f6ee 22%);border:5px solid #5063cc;border-right:0;box-shadow:0 28px 48px -20px #000a;transform:perspective(1000px) rotateY(90deg);animation:sp-land .4s cubic-bezier(.2,.7,.3,1) 1.12s forwards}
+#splash .inside::before{content:"";position:absolute;left:22px;right:22px;top:40px;height:64px;background:repeating-linear-gradient(#c3c9e6 0 4px,transparent 4px 20px);border-radius:4px;opacity:.7}
+#splash .lid{overflow:hidden;transform-origin:left center;background:linear-gradient(135deg,#95a3fa,#5063cc 55%,#35469f);box-shadow:inset 0 0 0 1px #ffffff30;animation:sp-lift .37s cubic-bezier(.55,0,.85,.5) .75s forwards}
+#splash .lid::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:2px;background:#ffffff30}
+#splash .lid::after{content:"";position:absolute;top:-40%;bottom:-40%;width:34px;left:-70px;background:linear-gradient(90deg,transparent,#ffffff66,transparent);rotate:18deg;animation:sp-shine .65s ease-in-out .3s forwards}
+#splash .lid i{position:absolute;left:36px;right:24px;top:52px;height:30px;border-radius:6px;background:#ffffffe6}
+#splash .name{position:absolute;left:0;right:0;top:calc(42% + 126px);animation:sp-sink .3s ease-in 2s forwards}
+#splash b{display:flex;justify-content:center;gap:10px;padding-left:2px;font-size:30px;line-height:1.3}
+#splash b span{animation:sp-word .55s cubic-bezier(.2,.8,.2,1) backwards}
+#splash b span:nth-child(1){animation-delay:.95s}#splash b span:nth-child(2){animation-delay:1.04s}#splash b span:nth-child(3){animation-delay:1.13s}
+#splash em{display:block;width:72px;height:2px;margin:14px auto 0;border-radius:9px;background:#ffd66b;animation:sp-line .6s cubic-bezier(.2,.8,.2,1) 1.3s backwards}
+@keyframes sp-glow{from{opacity:0;transform:scale(.7)}}
+@keyframes sp-rise{from{opacity:0;transform:perspective(900px) translateY(70px) rotateY(-38deg) scale(.82)}}
+@keyframes sp-shine{to{left:180px}}
+@keyframes sp-shift{to{transform:translateX(66px)}}
+@keyframes sp-lift{to{transform:perspective(1000px) rotateY(-90deg)}}
+@keyframes sp-land{to{transform:perspective(1000px) rotateY(0)}}
+@keyframes sp-dive{from{transform:translateX(66px)}to{transform:translate(0,8vh) scale(16)}}
+@keyframes sp-tint{to{background:var(--bg);box-shadow:none}}
+@keyframes sp-gone{to{opacity:0}}
+@keyframes sp-sink{to{opacity:0;translate:0 60px}}
+@keyframes sp-draw{from{stroke-dashoffset:1;opacity:0}}
+@keyframes sp-stamp{from{opacity:0;transform:scale(1.8)}}
+@keyframes sp-word{from{opacity:0;translate:0 16px;filter:blur(6px)}}
+@keyframes sp-line{from{scale:0 1;opacity:0}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .lid,#splash .inside{display:none}#splash{animation:bye .2s ease .6s forwards}}
+
+/* a notebook opening into its ledger */
+.flying{position:fixed;z-index:40;overflow:hidden;color:#fff;transform-origin:left center;border-radius:6px 18px 18px 6px;box-shadow:0 30px 60px -20px #000a;backface-visibility:hidden}
+.flying b{position:absolute;left:18px;right:18px;bottom:18px;font-size:22px;line-height:1.3;overflow-wrap:anywhere}
+/* header art */
+body:not(.home) .cover::after{content:none}
+.cover{position:relative;isolation:isolate}
+#art{position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:transparent}
+#art[data-style=photo]{opacity:.5}
+#art[data-style=photo]::after{content:"";position:absolute;inset:0;background:linear-gradient(#0004,#0008)}
+
+/* home layouts */
+.topbar #layoutBtn{position:absolute;right:10px;background:none}
+.book .n{display:none;font:600 12px var(--num);font-style:normal;opacity:.65}
+.home #list[data-layout=list],.home #list[data-layout=wide],.home #list[data-layout=stack]{display:flex;flex-direction:column;gap:12px;justify-content:flex-start}
+.home #list[data-layout] .newb{width:100%;aspect-ratio:auto;border-radius:18px;flex:none}
+.home #list[data-layout=book] .newb{aspect-ratio:3/4;border-radius:6px 18px 18px 6px}
+.home #list.solo[data-layout=book] .newb{width:52px;aspect-ratio:1;border-radius:50%}
+.home #list[data-layout=list] .cardwrap{aspect-ratio:auto;flex:none;height:76px;border-radius:18px}
+.home #list[data-layout=list] .book{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:0 56px 0 22px}
+.home #list[data-layout=list] .book .n{display:block;margin-left:auto}
+.home #list[data-layout=list] .book small,.home #list[data-layout=list] .book b{font-size:revert}
+.home #list[data-layout=list] .book b{font-size:18px}
+.home #list[data-layout=list] .book small{font-size:11px}
+.home #list[data-layout=list] .more{top:20px}
+.home #list[data-layout=list] .newb{height:56px}
+.home #list[data-layout=list] .owe,.home #list[data-layout=list] .book .owe{top:12px;left:10px}
+.home #list[data-layout=wide] .cardwrap{aspect-ratio:16/7;flex:none;border-radius:22px}
+.home #list[data-layout=wide] .book b{font-size:26px}
+.home #list[data-layout=wide] .newb{height:64px}
+.home #list[data-layout=stack]{gap:0}
+.home #list[data-layout=stack] .cardwrap{aspect-ratio:auto;flex:none;height:150px;border-radius:22px;box-shadow:0 -8px 22px -8px #0007}
+.home #list[data-layout=stack] .cardwrap+.cardwrap{margin-top:-66px}
+.home #list[data-layout=stack] .book{justify-content:flex-start;padding-top:22px}
+.home #list[data-layout=stack] .book b{font-size:22px}
+.home #list[data-layout=stack] .newb{height:56px;margin-top:18px}
+.home #list[data-layout=shelf]{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-end;justify-content:flex-start;gap:24px 8px;padding-top:16px;background:repeating-linear-gradient(transparent 0 262px,var(--line) 262px 268px,transparent 268px 286px) 0 16px/100% 286px local}
+.home #list[data-layout=shelf] .cardwrap{aspect-ratio:auto;flex:none;width:66px;height:262px;border-radius:8px 8px 2px 2px}
+.home #list[data-layout=shelf] .book{align-items:center;justify-content:center;padding:44px 6px 16px;gap:10px}
+.home #list[data-layout=shelf] .book b{writing-mode:vertical-rl;font-size:19px;letter-spacing:.14em;max-height:170px;overflow:hidden}
+.home #list[data-layout=shelf] .book small{font-size:9px;letter-spacing:0}
+.home #list[data-layout=shelf] .more{right:15px;top:4px}
+.home #list[data-layout=shelf] .owe{left:29px;top:auto;bottom:8px}
+.home #list[data-layout=shelf] .newb{width:66px;height:262px;border-radius:8px 8px 2px 2px}
+.home #list[data-layout=deck]{display:flex;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;max-width:460px;padding:10px 15% 70px;scrollbar-width:none}
+.home #list[data-layout=deck] .cardwrap,.home #list[data-layout=deck] .newb{flex:0 0 100%;width:auto;aspect-ratio:3/4;scroll-snap-align:center;border-radius:8px 24px 24px 8px}
+.home #list[data-layout=deck] .book{padding:26px}
+.home #list[data-layout=deck] .book b{font-size:30px}
+
+#layoutList{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#layoutList button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;border-radius:16px;background:var(--bg);border:2px solid transparent;font-size:13px;font-weight:700}
+#layoutList button.on{border-color:var(--acc);color:var(--acc)}
+.art{width:62px;height:58px;display:flex;gap:3px;justify-content:center;align-items:center}
+.art i{display:block;background:var(--acc);border-radius:3px;opacity:.75}
+.art i:nth-child(even){opacity:.4}
+.art.book{flex-wrap:wrap;padding:0 10px}.art.book i{width:18px;height:25px}
+.art.deck i{width:14px;height:36px}.art.deck i:nth-child(2){width:28px;height:50px;opacity:.9}
+.art.stack{flex-direction:column;gap:0}.art.stack i{width:52px;height:19px;margin-top:-6px;box-shadow:0 -2px 0 var(--bg);border-radius:5px}
+.art.shelf{align-items:flex-end;border-bottom:3px solid var(--line)}.art.shelf i{width:9px;height:46px}.art.shelf i:nth-child(even){height:38px}
+.art.wide,.art.list{flex-direction:column}.art.wide i{width:52px;height:15px}.art.list i{width:52px;height:8px}
+#burst:not(.mute){width:224px;padding:28px 16px 22px}
+#burst:not(.mute) svg{width:108px;height:108px}
+#burst:not(.mute) b{font-size:32px}
+#notes button.on{background:var(--acc);color:var(--on)}
+#wcats,#wlist{display:flex;flex-wrap:wrap;gap:8px}
+#wcats button{background:var(--bg);border-radius:99px;padding:6px 14px;font-size:14px}
+#wcats button.on{background:var(--acc);color:var(--on);font-weight:700}
+#wlist{min-height:96px;align-content:flex-start;margin:16px 0;padding-top:16px;border-top:1px solid var(--line)}
+#wlist button{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:15px}
+#wlist em{font-style:normal;font-size:11px;color:var(--sub)}
+#wform{display:flex;gap:8px}
+#wform input{flex:1;min-width:0}
+#wform button{background:var(--acc);color:var(--on);border-radius:14px;padding:0 18px;font-weight:700}
+/* one card per day */
+.daycard{margin:16px 0 0;border:1px solid var(--line);box-shadow:0 8px 18px -14px #0006}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:color-mix(in srgb,var(--acc) 13%,var(--card))}
+.dh>span:first-child{display:flex;align-items:baseline;gap:7px}
+.dh b{font:700 22px/1.2 var(--num);color:var(--acc)}
+.dh small{font-size:12px;font-weight:600;color:var(--sub)}
+.dh em{font:600 13px var(--num);font-style:normal;color:var(--sub)}
+
+/* ledger / sub-ledger switch, sits above the total */
+#scope{display:inline-flex;align-items:center;gap:6px;max-width:100%;color:inherit;font-size:14px;margin:0 0 4px;opacity:1}
+#scope:disabled{opacity:.8}
+#scope.pick{background:#ffffff26;border-radius:99px;padding:5px 13px;font-weight:700}
+#scope span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mlist button.sc{display:flex;justify-content:space-between;gap:12px;border:2px solid transparent}
+#mlist button.sc.on{border-color:var(--acc)}
+#mlist button.sc em{font-style:normal;font-family:var(--num);color:var(--sub)}
+#mlist button.plus{background:none;border:1.5px dashed color-mix(in srgb,var(--acc) 55%,transparent);color:var(--acc)}
+#mlist button.quiet{background:none;color:var(--sub);font-size:14px}
+
+/* title bar: icon buttons leave room for the ledger name */
+.topbar #bshare,.topbar #headBtn{width:40px;min-width:40px;padding:0;display:grid;place-items:center}
+.topbar #headBtn svg{width:22px;height:22px}
+
+/* header styles */
+#hv:empty{display:none}
+.cover:not([data-head=bars]) .mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cover:not([data-head=bars]) .mini>*{display:flex;align-items:baseline;gap:6px;border-radius:99px;padding:6px 13px}
+.cover:not([data-head=bars]) .mini b{font-size:14px}
+.cover[data-head=simple],.cover[data-head=receipt]{text-align:center}
+.cover[data-head=simple] .mini,.cover[data-head=receipt] .mini{justify-content:center}
+body:not(.home) .cover[data-head=simple] .total{font-size:60px;padding:8px 0 2px}
+.cover[data-head=ring] #spent,.cover[data-head=receipt] #spent{display:none}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:64px;margin-top:10px}
+.wk div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;font-size:10px;opacity:.55}
+.wk i{display:block;width:100%;max-width:18px;min-height:4px;border-radius:6px;background:#fff;transform-origin:bottom}
+.wk div.now{opacity:1}
+.hring{display:flex;align-items:center;gap:18px;margin-top:8px}
+.hring .d{position:relative;flex:none;width:148px;height:148px}
+.hring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.hring .c{position:absolute;inset:0;display:grid;place-items:center;font:700 22px var(--num)}
+.keys{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.keys div{display:flex;align-items:center;gap:7px}
+.keys i{flex:none;width:9px;height:9px;border-radius:3px;background:#fff}
+.keys span{flex:1;white-space:nowrap}
+.keys b{font-family:var(--num)}
+.hline{position:relative;margin-top:14px}
+.hline svg{display:block;width:100%;height:76px;overflow:visible}
+.hline .ax{display:flex;justify-content:space-between;font-size:11px;opacity:.65;margin-top:6px}
+.hbar{display:flex;gap:3px;height:16px;margin:12px 0;border-radius:99px;overflow:hidden;background:#ffffff26}
+.hbar i{display:block;background:#fff}
+.cover[data-head=cats] .keys{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.receipt{position:relative;background:#fffdf7;color:#23263a;border-radius:10px 10px 0 0;padding:14px 18px 12px;margin:6px 6px 10px;text-align:left;font-size:14px}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:8px;background:linear-gradient(-45deg,transparent 5px,#fffdf7 0) 0 0/12px 8px,linear-gradient(45deg,transparent 5px,#fffdf7 0) 0 0/12px 8px}
+.receipt div{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-family:var(--num)}
+.receipt .sum{border-top:1.5px dashed #c9c6b8;margin-top:8px;padding-top:8px;align-items:baseline;font-weight:700}
+.receipt .sum b{font-size:30px}
+
+#headList{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#headList button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;border-radius:16px;background:var(--bg);border:2px solid transparent;font-size:13px;font-weight:700}
+#headList button.on{border-color:var(--acc);color:var(--acc)}
+#headList svg{width:64px;height:48px;fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.topbar #back{width:40px;padding:0;justify-content:center}
+.topbar h1{font-size:18px}
+#langList button{display:flex;align-items:center;gap:14px;width:100%;padding:13px 14px;border-radius:14px;background:var(--bg);margin-bottom:6px;border:2px solid transparent;font-weight:600;text-align:left}
+#langList button.on{border-color:var(--acc)}
+#langList i{font-style:normal;font-size:26px;line-height:1}
+#device{border-radius:24px;width:min(340px,calc(100% - 40px));text-align:center;padding:28px 24px}
+#device[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
+#device svg.i{width:52px;height:52px;color:var(--acc)}
+#device h2{margin:10px 0 6px}
+#device p{margin:0 0 18px;font-size:14px}
+</style>
+</head>
+<body class="home">
+<div id="splash" aria-hidden="true">
+  <div class="glow"></div>
+  <div class="stage">
+    <div class="nbk">
+      <div class="leaf paper"><svg viewBox="0 0 100 133"><path class="l" d="M20 36h60" pathLength="1"/><path class="l" d="M20 54h60" pathLength="1"/><path class="l" d="M20 72h36" pathLength="1"/><circle class="seal" cx="68" cy="100" r="17"/><path class="ok" d="M60 100l6 6 11-12" pathLength="1"/></svg></div>
+      <div class="leaf inside"></div>
+      <div class="leaf lid"><i></i></div>
+    </div>
+    <div class="name"><b><span>小</span><span>本</span><span>本</span></b><em></em></div>
+  </div></div>
+<main id="main">
+<div class="topbar">
+  <button id="menuBtn" aria-label="選單"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  <button id="back" aria-label="回帳本列表" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="htitle">我的帳本</h1>
+  <span id="mtot" aria-hidden="true"></span>
+  <button id="layoutBtn" aria-label="版型" hidden><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button>
+  <button id="headBtn" aria-label="上方樣式" hidden><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><path d="M4 15h16M4 19h10"/></svg></button>
+  <button id="bshare" aria-label="分享或匯出" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button>
+</div>
+<header class="cover"><div id="art" aria-hidden="true"></div>
+  <button type="button" id="scope" disabled>支出</button>
+  <div class="total" id="spent">…</div>
+  <div id="budget" hidden><div class="meter"><i></i></div><span></span></div>
+  <div id="hv"></div>
+  <div class="mini"><div><span>今天</span><b id="today">…</b></div><button id="goDue"><span>待收款</span><b id="total">…</b></button></div>
+</header>
+<div id="list"><div class="empty" id="loading">讀取中…</div></div>
+</main>
+<button id="open" disabled aria-label="新增紀錄"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav aria-label="主選單"><div><span id="ink"></span>
+  <button id="tAll" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>紀錄</button>
+  <button id="tDue"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M17 8h5M19.5 5.5v5"/></svg>帳款</button>
+  <button id="tStat"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>分析</button>
+  <button id="tBook"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>設定</button>
+</div></nav>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" hidden>復原</button></div>
+
+<dialog id="sheet" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2 id="stitle">新增紀錄</h2><button class="x" id="close" aria-label="關閉">✕</button></div>
+  <div class="steps">
+    <div class="step" id="step1">
+      <div class="screen"><output id="amtView" class="zero">NT$0</output><div id="sum"></div></div>
+      <div class="pad" id="pad"></div>
+    </div>
+    <div class="step off" id="step2">
+      <button type="button" id="amtBtn" aria-label="編輯金額">NT$0</button>
+      <div class="seg" id="kinds"><i></i><button type="button" id="kMe" class=on><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/></svg><b>個人</b><small>自己支出</small></button><button type="button" id="kOwe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg><b>代付</b><small>需收回</small></button><button type="button" id="kTreat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 8h18v3H3zM12 8v12M12 8S9 3 7 5s2 3 5 3c3 0 7-1 5-3s-5 3-5 3"/></svg><b>招待</b><small>不收回</small></button><button type="button" id="kIou"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 20h14"/></svg><b>借入</b><small>需償還</small></button></div>
+      <div id="cats"></div>
+      <div class="f"><input id="what" placeholder="備註" autocomplete="off"><div class="chips" id="notes"></div></div>
+      <div class="f pair"><button type="button" class="field" id="date" aria-label="日期"></button><button type="button" class="field" id="into" aria-label="記在哪個子帳本"></button></div>
+      <div class="swap off" id="extra"><div id="whoBox"><input id="who" placeholder="對象（多人以逗號分隔）" autocomplete="off"><div class="chips" id="chips"></div><label class="check" id="meBox"><input type="checkbox" id="me"> 含自己平分</label></div></div>
+      <button class="big" id="add">儲存</button>
+      <div class="err" id="err" role="alert"></div>
+      <button type="button" class="danger" id="del" hidden>刪除這筆</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="menu" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2 id="mtitle"></h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <div class="menu" id="mlist"></div>
+</dialog>
+
+<dialog id="cal" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2 id="ctitle">選日期</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <div class="calhead"><button id="prev" aria-label="上個月">‹</button><b id="cmonth"></b><button id="next" aria-label="下個月">›</button></div>
+  <div class="week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+  <div class="days" id="days"></div>
+  <div class="two"><button id="yday">昨天</button><button id="tday">今天</button></div>
+</dialog>
+
+<dialog id="num" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2>預算</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <output id="numView">NT$0</output>
+  <div class="pad" id="npad"></div>
+</dialog>
+
+<dialog id="fav" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2>常用項目</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <p class="sub" id="fhint"></p>
+  <div id="flist"></div>
+</dialog>
+
+<dialog id="drawer" aria-label="選單">
+  <div class="dhead"><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="pg" x="9" y="5" width="30" height="38" rx="6"/><path class="sp" d="M15 5h0v38"/><path class="ln" d="M22 15h11M22 22h11M22 29h6"/><circle class="co" cx="36" cy="37" r="9"/><path class="ck" d="M31.5 37l3 3 6-6" pathLength="1"/></svg></div><div><b>小本本</b></div></div>
+  <nav>
+    <button id="catBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>分類</button>
+    <button id="wordBtn"><svg class="i" viewBox="0 0 24 24"><path d="M5 6h14M5 12h9M5 18h6M18 14v6M15 17h6"/></svg>常用備註</button>
+    <button id="lookBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-2.500S13.500 16 15 16h3a3 3 0 0 0 3-3c0-6-4-10-9-10zM7.500 11h.01M10 7h.01M15 7h.01"/></svg>外觀</button>
+    <button id="dataBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg>備份與匯出</button>
+    <button id="langBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>語言</button>
+    <button id="tipBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .900-1 1.700M12 17h.01"/></svg>使用小技巧</button>
+  </nav>
+</dialog>
+
+<dialog id="look" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2>外觀</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <span class="label">深淺色</span><div class="opts" id="oMode"></div>
+  <span class="label">主題顏色</span><div class="opts" id="oAccent"></div>
+  <span class="label">動畫</span><div class="opts" id="oMotion"></div>
+</dialog>
+
+<dialog id="data" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2>備份與匯出</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <section class="rows">
+    <button id="bak"><span class="grow"><b>備份</b></span><em>›</em></button>
+    <button id="restore"><span class="grow"><b>匯入備份</b></span><em>›</em></button>
+    <button id="csv"><span class="grow"><b>CSV</b></span><em>›</em></button>
+  </section>
+  <p class="sub" id="serr" role="status"></p>
+  <input type="file" id="bfile" accept=".json,application/json" hidden>
+</dialog>
+
+<dialog id="tips" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2>使用小技巧</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <div class="tips">
+    <p><b>長按右下角的 ＋</b><span class="sub">一鍵新增常用支出</span></p>
+    <p><b>長按一筆紀錄或帳本</b><span class="sub">編輯、移動、刪除</span></p>
+    <p><b>紀錄往左滑</b><span class="sub">快速刪除</span></p>
+    <p><b>在上面的色塊左右滑</b><span class="sub">切換子帳本</span></p>
+  </div>
+</dialog>
+
+<dialog id="cats2" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2>分類</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <div id="clist"></div>
+</dialog>
+
+<dialog id="catEdit" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2 id="cetitle">新增分類</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <input id="cname" maxlength="6" placeholder="分類名稱" aria-label="分類名稱" autocomplete="off">
+  <div id="igrid"></div>
+  <button class="big" id="csave">儲存</button>
+  <button type="button" class="danger" id="cdel">刪除這個分類</button>
+</dialog>
+
+<dialog id="layouts" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2>版型</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <div id="layoutList"></div>
+</dialog>
+
+<dialog id="heads" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2>上方樣式</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <div id="headList"></div>
+</dialog>
+
+<dialog id="langs" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2>語言</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <div id="langList"></div>
+</dialog>
+
+<dialog id="device">
+  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+  <h2>偵測到你不是用手機</h2><p class="sub">小本本是為手機設計的，建議用手機開啟。</p>
+  <button class="big" id="devok">仍要繼續</button>
+</dialog>
+
+<dialog id="words" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2>常用備註</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <div id="wcats" role="group" aria-label="分類"></div>
+  <div id="wlist"></div>
+  <form id="wform"><input id="wnew" maxlength="12" placeholder="新增備註" aria-label="新增備註" autocomplete="off" enterkeyhint="done"><button>新增</button></form>
+</dialog>
+
+<div id="burst" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="halo" id="halo" cx="32" cy="32" r="27" opacity="0"/><circle id="ring" cx="32" cy="32" r="27" pathLength="1" stroke-dasharray="1" transform="rotate(-90 32 32)"/><path id="tick" d="M20 33l9 9 16-18" pathLength="1" stroke-dasharray="1"/></svg><b></b></div>
+
+<dialog id="bookEdit" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2 id="btitle">新增帳本</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <label class="label" for="bname">名稱</label><input id="bname" placeholder="例如：寒假台灣、花蓮三天" autocomplete="off">
+  <select id="bparent" hidden></select>
+  <div id="look2"><div class="nb"></div><div class="pick"><div id="swatches" role="group" aria-label="封面顏色"></div><div id="styles" role="group" aria-label="封面樣式"></div></div></div>
+  <input type="file" id="photo" accept="image/*" hidden>
+  <label class="label" for="bbudget">預算（可不填）</label><button type="button" class="field" id="bbudget"></button>
+  <label class="check" id="moveBox" style="margin:12px 0"><input type="checkbox" id="bmove"> <span id="moveText"></span></label>
+  <button class="big" id="bsave" style="margin-top:12px">建立</button>
+  <div class="err" id="berr" role="alert"></div>
+  <button type="button" class="danger" id="bdel" hidden>刪除這個帳本</button>
+</dialog>
+
+<dialog id="share" class="sheet">
+  <div class="grab"></div>
+  <div class="top"><h2 id="shtitle">分享</h2><button class="x" data-shut aria-label="關閉">✕</button></div>
+  <div class="opts" id="shwhat"></div>
+  <div class="rows">
+    <button id="shImg"><span class="grow"><b>圖片</b></span><em>›</em></button>
+    <button id="shPdf"><span class="grow"><b>PDF</b></span><em>›</em></button>
+    <button id="shCsv"><span class="grow"><b>CSV</b></span><em>›</em></button>
+  </div>
+  <p class="sub" id="shmsg" role="status"></p>
+</dialog>
+
+<dialog id="shot">
+  <div id="frame"><img id="pimg" alt="分享圖片"></div>
+  <p id="ohint" role="status"></p>
+  <div class="bar"><button id="oclose">關閉</button><button id="spng">存圖片</button><button id="ssend" class="main">分享</button></div>
+</dialog>
+
+<dialog id="ask">
+  <h2 id="atitle"></h2><p class="sub" id="abody"></p>
+  <div class="two"><button id="no">取消</button><button id="yes"></button></div>
+</dialog>
+<script src="jspdf.umd.min.js"></script>
+<script>
+const LANGS=[['zh-TW','🇹🇼','繁體中文'],['en-US','🇺🇸','English'],['ko-KR','🇰🇷','한국어'],['es-MX','🇲🇽','Español'],['fr-FR','🇫🇷','Français'],['hi-IN','🇮🇳','हिन्दी']];
+const DICT={"選單":["Menu","메뉴","Menú","Menu","मेन्यू"],"回帳本列表":["Back to ledgers","장부 목록으로","Volver a libretas","Retour aux carnets","खातों पर लौटें"],"我的帳本":["My ledgers","내 장부","Mis libretas","Mes carnets","मेरे खाते"],"版型":["Layout","레이아웃","Diseño","Disposition","लेआउट"],"上方樣式":["Header style","상단 스타일","Estilo superior","Style d’en-tête","ऊपरी शैली"],"分享或匯出":["Share or export","공유/내보내기","Compartir o exportar","Partager ou exporter","साझा या निर्यात"],"支出":["Spent","지출","Gasto","Dépenses","खर्च"],"今天":["Today","오늘","Hoy","Aujourd’hui","आज"],"昨天":["Yesterday","어제","Ayer","Hier","कल"],"待收款":["To collect","받을 돈","Por cobrar","À recevoir","लेना है"],"待付款":["To pay","줄 돈","Por pagar","À payer","देना है"],"讀取中…":["Loading…","불러오는 중…","Cargando…","Chargement…","लोड हो रहा है…"],"新增紀錄":["New record","기록 추가","Nuevo registro","Nouvelle dépense","नई एंट्री"],"主選單":["Main menu","주 메뉴","Menú principal","Menu principal","मुख्य मेन्यू"],"紀錄":["Records","기록","Registros","Journal","एंट्री"],"帳款":["Debts","정산","Deudas","Comptes","उधार"],"分析":["Stats","분석","Análisis","Analyse","विश्लेषण"],"設定":["Settings","설정","Ajustes","Réglages","सेटिंग"],"復原":["Undo","되돌리기","Deshacer","Annuler","पूर्ववत"],"關閉":["Close","닫기","Cerrar","Fermer","बंद करें"],"編輯金額":["Edit amount","금액 수정","Editar monto","Modifier le montant","राशि बदलें"],"個人":["Mine","개인","Personal","Perso","निजी"],"自己支出":["My spending","내 지출","Gasto propio","Ma dépense","मेरा खर्च"],"代付":["For others","대신 결제","Adelanto","Avance","उधार दिया"],"需收回":["Pay me back","받아야 함","Me deben","À récupérer","वापस लेना"],"招待":["Treat","한턱","Invito","J’offre","दावत"],"不收回":["No payback","안 받음","Sin cobro","Sans retour","वापसी नहीं"],"借入":["Borrowed","빌림","Prestado","Emprunt","उधार लिया"],"需償還":["I owe","갚아야 함","Debo pagar","À rendre","चुकाना है"],"備註":["Note","메모","Nota","Note","टिप्पणी"],"日期":["Date","날짜","Fecha","Date","तारीख"],"記在哪個子帳本":["Which sub-ledger","하위 장부 선택","Qué sublibreta","Quel sous-carnet","कौन सा उप-खाता"],"對象（多人以逗號分隔）":["Who (separate with commas)","상대 (쉼표로 구분)","Quién (separar con comas)","Qui (séparés par des virgules)","किसके लिए (कॉमा से अलग)"],"含自己平分":["Split including me","나 포함 나누기","Dividir incluyéndome","Partager avec moi","मुझे मिलाकर बाँटें"],"儲存":["Save","저장","Guardar","Enregistrer","सहेजें"],"刪除這筆":["Delete this record","이 기록 삭제","Eliminar registro","Supprimer","यह एंट्री हटाएँ"],"選日期":["Pick a date","날짜 선택","Elegir fecha","Choisir la date","तारीख चुनें"],"上個月":["Previous month","이전 달","Mes anterior","Mois précédent","पिछला महीना"],"下個月":["Next month","다음 달","Mes siguiente","Mois suivant","अगला महीना"],"預算":["Budget","예산","Presupuesto","Budget","बजट"],"常用項目":["Quick entries","자주 쓰는 항목","Frecuentes","Favoris","अक्सर वाले"],"分類":["Categories","분류","Categorías","Catégories","श्रेणियाँ"],"常用備註":["Saved notes","자주 쓰는 메모","Notas frecuentes","Notes fréquentes","आम टिप्पणियाँ"],"外觀":["Appearance","화면","Apariencia","Apparence","रूप"],"備份與匯出":["Backup & export","백업 및 내보내기","Copia y exportar","Sauvegarde et export","बैकअप और निर्यात"],"使用小技巧":["Tips","사용 팁","Consejos","Astuces","सुझाव"],"語言":["Language","언어","Idioma","Langue","भाषा"],"深淺色":["Light or dark","밝기 모드","Claro u oscuro","Clair ou sombre","लाइट/डार्क"],"主題顏色":["Theme color","테마 색상","Color del tema","Couleur du thème","थीम रंग"],"動畫":["Animation","애니메이션","Animación","Animations","एनिमेशन"],"備份":["Back up","백업","Respaldar","Sauvegarder","बैकअप"],"匯入備份":["Import backup","백업 가져오기","Importar copia","Importer","बैकअप आयात"],"長按右下角的 ＋":["Long-press the ＋ button","＋ 버튼 길게 누르기","Mantén pulsado ＋","Appui long sur ＋","＋ बटन दबाए रखें"],"一鍵新增常用支出":["Add a frequent expense in one tap","자주 쓰는 지출을 한 번에","Añade un gasto frecuente al instante","Ajoutez une dépense courante d’un geste","आम खर्च एक टैप में जोड़ें"],"長按一筆紀錄或帳本":["Long-press a record or ledger","기록이나 장부 길게 누르기","Mantén pulsado un registro o libreta","Appui long sur une ligne ou un carnet","एंट्री या खाता दबाए रखें"],"編輯、移動、刪除":["Edit, move, delete","수정, 이동, 삭제","Editar, mover, eliminar","Modifier, déplacer, supprimer","बदलें, ले जाएँ, हटाएँ"],"紀錄往左滑":["Swipe a record left","기록을 왼쪽으로 밀기","Desliza a la izquierda","Glissez vers la gauche","एंट्री बाएँ खिसकाएँ"],"快速刪除":["Quick delete","빠른 삭제","Borrado rápido","Suppression rapide","तुरंत हटाएँ"],"在上面的色塊左右滑":["Swipe across the header","상단 영역 좌우로 밀기","Desliza la cabecera","Glissez sur l’en-tête","ऊपरी हिस्से पर स्वाइप करें"],"切換子帳本":["Switch sub-ledgers","하위 장부 전환","Cambiar de sublibreta","Changer de sous-carnet","उप-खाता बदलें"],"分類名稱":["Category name","분류 이름","Nombre de categoría","Nom de catégorie","श्रेणी का नाम"],"新增分類":["New category","분류 추가","Nueva categoría","Nouvelle catégorie","नई श्रेणी"],"刪除這個分類":["Delete category","분류 삭제","Eliminar categoría","Supprimer la catégorie","श्रेणी हटाएँ"],"新增備註":["New note","메모 추가","Nueva nota","Nouvelle note","नई टिप्पणी"],"新增":["Add","추가","Añadir","Ajouter","जोड़ें"],"新增帳本":["New ledger","새 장부","Nueva libreta","Nouveau carnet","नया खाता"],"名稱":["Name","이름","Nombre","Nom","नाम"],"例如：寒假台灣、花蓮三天":["e.g. Winter in Taiwan","예: 대만 겨울방학","p. ej. Invierno en Taiwán","ex. Hiver à Taïwan","जैसे: सर्दी की छुट्टी"],"封面顏色":["Cover color","표지 색","Color de portada","Couleur","कवर रंग"],"封面樣式":["Cover style","표지 스타일","Estilo de portada","Style de couverture","कवर शैली"],"預算（可不填）":["Budget (optional)","예산 (선택)","Presupuesto (opcional)","Budget (facultatif)","बजट (वैकल्पिक)"],"建立":["Create","만들기","Crear","Créer","बनाएँ"],"刪除這個帳本":["Delete ledger","장부 삭제","Eliminar libreta","Supprimer le carnet","खाता हटाएँ"],"分享":["Share","공유","Compartir","Partager","साझा करें"],"圖片":["Image","이미지","Imagen","Image","चित्र"],"分享圖片":["Share image","공유 이미지","Imagen para compartir","Image à partager","साझा चित्र"],"存圖片":["Save image","이미지 저장","Guardar imagen","Enregistrer l’image","चित्र सहेजें"],"取消":["Cancel","취소","Cancelar","Annuler","रद्द करें"],"餐飲":["Food","식비","Comida","Repas","खाना"],"飲料":["Drinks","음료","Bebidas","Boissons","पेय"],"交通":["Transport","교통","Transporte","Transport","यात्रा"],"購物":["Shopping","쇼핑","Compras","Achats","खरीदारी"],"日用品":["Household","생활용품","Hogar","Maison","घरेलू"],"娛樂":["Fun","여가","Ocio","Loisirs","मनोरंजन"],"醫療":["Health","의료","Salud","Santé","चिकित्सा"],"其他":["Other","기타","Otros","Autre","अन्य"],"已結清":["Settled","정산 완료","Saldado","Réglé","चुकता"],"全部":["All","전체","Todo","Tout","सभी"],"日常":["Everyday","일상","Diario","Quotidien","रोज़मर्रा"],"儲存失敗，請再試一次":["Couldn’t save. Try again.","저장하지 못했어요. 다시 시도하세요.","No se pudo guardar. Reintenta.","Échec de l’enregistrement. Réessayez.","सहेज नहीं सका। फिर कोशिश करें।"],"結清 {0}":["Settled {0}","{0} 정산함","Saldado {0}","Réglé {0}","{0} चुकता"],"已付款":["Paid","지불함","Pagado","Payé","भुगतान हुआ"],"已收款":["Received","받음","Cobrado","Reçu","मिल गया"],"編輯 {0}":["Edit {0}","{0} 수정","Editar {0}","Modifier {0}","{0} बदलें"],"結清":["Settle","정산","Saldar","Régler","चुकाएँ"],"清":["✓","✓","✓","✓","✓"],"改為未結清":["Mark as unsettled","미정산으로 변경","Marcar pendiente","Marquer non réglé","बकाया करें"],"刪除":["Delete","삭제","Eliminar","Supprimer","हटाएँ"],"已刪除":["Deleted","삭제됨","Eliminado","Supprimé","हटा दिया"],"刪除這筆紀錄？":["Delete this record?","이 기록을 삭제할까요?","¿Eliminar este registro?","Supprimer cette ligne ?","यह एंट्री हटाएँ?"],"編輯":["Edit","수정","Editar","Modifier","बदलें"],"複製此筆":["Duplicate","복제","Duplicar","Dupliquer","दोहराएँ"],"標記為已結清":["Mark as settled","정산 완료 표시","Marcar saldado","Marquer réglé","चुकता करें"],"移至其他帳本":["Move to another ledger","다른 장부로 이동","Mover a otra libreta","Déplacer vers un carnet","दूसरे खाते में ले जाएँ"],"移至":["Move to","이동","Mover a","Déplacer vers","कहाँ ले जाएँ"],"已移動":["Moved","이동함","Movido","Déplacé","ले जाया गया"],"加入常用項目":["Add to quick entries","자주 쓰는 항목에 추가","Añadir a frecuentes","Ajouter aux favoris","अक्सर वालों में जोड़ें"],"已加入常用":["Added","추가했어요","Añadido","Ajouté","जुड़ गया"],"已新增":["Added","추가됨","Añadido","Ajouté","जुड़ गया"],"素面":["Plain","민무늬","Liso","Uni","सादा"],"斜紋":["Stripes","사선","Rayas","Rayures","धारियाँ"],"點點":["Dots","점","Puntos","Points","बिंदु"],"方格":["Grid","격자","Cuadros","Carreaux","ग्रिड"],"波紋":["Waves","물결","Ondas","Vagues","लहर"],"照片":["Photo","사진","Foto","Photo","फ़ोटो"],"顏色 {0}":["Color {0}","색상 {0}","Color {0}","Couleur {0}","रंग {0}"],"更換照片":["Change photo","사진 변경","Cambiar foto","Changer la photo","फ़ोटो बदलें"],"使用照片":["Use photo","사진 사용","Usar foto","Utiliser la photo","फ़ोटो लगाएँ"],"上傳照片":["Upload photo","사진 올리기","Subir foto","Importer une photo","फ़ोटो अपलोड"],"無法讀取這張照片，請改用其他照片":["Can’t read this photo. Try another.","이 사진을 읽을 수 없어요.","No se puede leer la foto. Usa otra.","Photo illisible. Essayez-en une autre.","यह फ़ोटो नहीं खुली। दूसरी चुनें।"],"開啟":["Open","열기","Abrir","Ouvrir","खोलें"],"分享／匯出":["Share / export","공유/내보내기","Compartir / exportar","Partager / exporter","साझा / निर्यात"],"編輯／換封面":["Edit / change cover","수정/표지 변경","Editar / portada","Modifier / couverture","बदलें / कवर"],"刪除帳本":["Delete ledger","장부 삭제","Eliminar libreta","Supprimer le carnet","खाता हटाएँ"],"換封面":["Change cover","표지 변경","Cambiar portada","Changer la couverture","कवर बदलें"],"{0} 筆":["Records: {0}","{0}건","Registros: {0}","Lignes : {0}","एंट्री: {0}"],"{0} 人未結清":["Unsettled: {0}","미정산 {0}명","Pendientes: {0}","En attente : {0}","बकाया: {0}"],"{0} 的選項":["Options for {0}","{0} 옵션","Opciones de {0}","Options de {0}","{0} के विकल्प"],"看哪一部分？":["Which part?","어느 부분을 볼까요?","¿Qué parte?","Quelle partie ?","कौन सा हिस्सा?"],"＋ 新增子帳本":["＋ New sub-ledger","＋ 하위 장부 추가","＋ Nueva sublibreta","＋ Nouveau sous-carnet","＋ नया उप-खाता"],"改名或刪除子帳本":["Rename or delete sub-ledgers","하위 장부 이름 변경/삭제","Renombrar o eliminar","Renommer ou supprimer","नाम बदलें या हटाएँ"],"簡潔":["Simple","심플","Simple","Simple","सादा"],"七天長條":["7-day bars","7일 막대","Barras 7 días","Barres 7 jours","7 दिन बार"],"圓環":["Ring","도넛","Anillo","Anneau","रिंग"],"累積曲線":["Trend line","누적 곡선","Curva","Courbe","रेखा"],"分類比例":["Categories","분류 비율","Proporción","Répartition","अनुपात"],"收據":["Receipt","영수증","Recibo","Ticket","रसीद"],"其餘":["Rest","나머지","Resto","Reste","बाकी"],"還沒有支出":["No spending yet","아직 지출 없음","Sin gastos aún","Aucune dépense","अभी कोई खर्च नहीं"],"累積支出曲線":["Cumulative spending","누적 지출 곡선","Gasto acumulado","Dépenses cumulées","कुल खर्च रेखा"],"合計・{0} 筆":["Total · {0}","합계 · {0}건","Total · {0}","Total · {0}","कुल · {0}"],"支出 {0}":["Spent {0}","지출 {0}","Gasto {0}","Dépensé {0}","खर्च {0}"],"尚無紀錄":["No records yet","기록 없음","Sin registros","Aucune ligne","कोई एंट्री नहीं"],"＋ 新增當日紀錄":["＋ Add for this day","＋ 이 날짜에 추가","＋ Añadir este día","＋ Ajouter ce jour","＋ इस दिन जोड़ें"],"帳本":["Ledgers","장부","Libretas","Carnets","खाते"],"名稱與預算":["Name & budget","이름과 예산","Nombre y presupuesto","Nom et budget","नाम और बजट"],"預算 {0}":["Budget {0}","예산 {0}","Presupuesto {0}","Budget {0}","बजट {0}"],"沒有設預算":["No budget","예산 없음","Sin presupuesto","Sans budget","बजट नहीं"],"圖片、PDF、CSV":["Image, PDF, CSV","이미지, PDF, CSV","Imagen, PDF, CSV","Image, PDF, CSV","चित्र, PDF, CSV"],"子帳本":["Sub-ledgers","하위 장부","Sublibretas","Sous-carnets","उप-खाते"],"重新命名":["Rename","이름 변경","Renombrar","Renommer","नाम बदलें"],"刪除子帳本":["Delete sub-ledger","하위 장부 삭제","Eliminar sublibreta","Supprimer le sous-carnet","उप-खाता हटाएँ"],"例如旅程中的某幾天":["e.g. a few days of a trip","예: 여행 중 며칠","p. ej. unos días del viaje","ex. quelques jours du voyage","जैसे: यात्रा के कुछ दिन"],"總支出":["Total spent","총지출","Gasto total","Total dépensé","कुल खर्च"],"{0}支出":["Spent in {0}","{0} 지출","Gasto de {0}","Dépenses : {0}","{0} का खर्च"],"＋ 分子帳本":["＋ Add sub-ledger","＋ 하위 장부 나누기","＋ Dividir en sublibretas","＋ Créer un sous-carnet","＋ उप-खाता बनाएँ"],"預算還剩 {0}（共 {1}）":["{0} left of {1}","예산 {0} 남음 (총 {1})","Quedan {0} de {1}","Reste {0} sur {1}","{1} में से {0} बचे"],"超出預算 {0}（共 {1}）":["{0} over {1}","예산 {0} 초과 (총 {1})","Excedido {0} de {1}","Dépassé de {0} sur {1}","{1} से {0} ज़्यादा"],"未結清":["Unsettled","미정산","Pendiente","Non réglé","बकाया"],"分享 {0} 的明細":["Share {0}’s details","{0} 내역 공유","Compartir detalle de {0}","Partager le détail de {0}","{0} का विवरण साझा करें"],"全部結清":["Settle all","모두 정산","Saldar todo","Tout régler","सब चुकाएँ"],"和 {0} 全部結清？":["Settle everything with {0}?","{0}님과 모두 정산할까요?","¿Saldar todo con {0}?","Tout régler avec {0} ?","{0} के साथ सब चुकाएँ?"],"確認結清":["Confirm","정산하기","Confirmar","Confirmer","पुष्टि करें"],"匯出全部帳款":["Export all debts","전체 정산 내보내기","Exportar todas las deudas","Exporter tous les comptes","सारा उधार निर्यात करें"],"帳都清了":["All settled","모두 정산됨","Todo saldado","Tout est réglé","सब चुकता"],"清單":["List","목록","Lista","Liste","सूची"],"月曆":["Calendar","달력","Calendario","Calendrier","कैलेंडर"],"搜尋":["Search","검색","Buscar","Rechercher","खोजें"],"搜尋紀錄":["Search records","기록 검색","Buscar registros","Rechercher","एंट्री खोजें"],"找不到「{0}」":["Nothing for “{0}”","“{0}” 결과 없음","Sin resultados para «{0}»","Aucun résultat pour « {0} »","“{0}” नहीं मिला"],"記帳日期":["Record date","기록 날짜","Fecha del gasto","Date de la dépense","खर्च की तारीख"],"記在哪裡？":["Save where?","어디에 기록할까요?","¿Dónde guardarlo?","Où l’enregistrer ?","कहाँ रखें?"],"不設定":["None","설정 안 함","Sin definir","Aucun","तय नहीं"],"刪除一位":["Delete digit","한 자리 지우기","Borrar dígito","Effacer un chiffre","एक अंक हटाएँ"],"加":["Add up","더하기","Sumar","Additionner","जोड़ें"],"清除":["Clear","지우기","Borrar","Effacer","साफ़ करें"],"下一步":["Next","다음","Siguiente","Suivant","आगे"],"付款人":["Who paid","결제한 사람","Quién pagó","Qui a payé","किसने दिया"],"對象":["Who","상대","Quién","Qui","किसके लिए"],"早餐":["Breakfast","아침","Desayuno","Petit-déj","नाश्ता"],"午餐":["Lunch","점심","Almuerzo","Déjeuner","दोपहर का खाना"],"晚餐":["Dinner","저녁","Cena","Dîner","रात का खाना"],"宵夜":["Late snack","야식","Antojo nocturno","En-cas du soir","देर रात का नाश्ता"],"手搖飲":["Bubble tea","버블티","Té de burbujas","Bubble tea","बबल टी"],"咖啡":["Coffee","커피","Café","Café","कॉफ़ी"],"超商":["Convenience store","편의점","Tienda","Supérette","दुकान"],"捷運":["Metro","지하철","Metro","Métro","मेट्रो"],"公車":["Bus","버스","Autobús","Bus","बस"],"計程車":["Taxi","택시","Taxi","Taxi","टैक्सी"],"高鐵":["High-speed rail","고속철도","Tren rápido","TGV","तेज़ रेल"],"衣服":["Clothes","옷","Ropa","Vêtements","कपड़े"],"伴手禮":["Souvenirs","기념품","Recuerdos","Souvenirs","तोहफ़े"],"電影":["Movie","영화","Cine","Cinéma","फ़िल्म"],"唱歌":["Karaoke","노래방","Karaoke","Karaoké","कराओके"],"門票":["Tickets","입장권","Entradas","Billets","टिकट"],"移除 {0}":["Remove {0}","{0} 삭제","Quitar {0}","Retirer {0}","{0} हटाएँ"],"不分子帳本":["No sub-ledger","하위 장부 없음","Sin sublibreta","Sans sous-carnet","बिना उप-खाता"],"編輯紀錄":["Edit record","기록 수정","Editar registro","Modifier la ligne","एंट्री बदलें"],"儲存變更":["Save changes","변경 저장","Guardar cambios","Enregistrer","बदलाव सहेजें"],"移除":["Remove","삭제","Quitar","Retirer","हटाएँ"],"固定":["Fixed","고정","Fijo","Fixe","स्थायी"],"最近常記":["Often logged","최근 자주 기록","Recientes frecuentes","Souvent saisis","हाल के आम खर्च"],"長按紀錄即可加入":["Long-press a record to add it","기록을 길게 눌러 추가","Mantén pulsado un registro para añadirlo","Appui long sur une ligne pour l’ajouter","जोड़ने के लिए एंट्री दबाए रखें"],"請輸入金額":["Enter an amount","금액을 입력하세요","Escribe un monto","Saisissez un montant","राशि लिखें"],"請輸入付款人":["Enter who paid","결제한 사람을 입력하세요","Escribe quién pagó","Indiquez qui a payé","देने वाले का नाम लिखें"],"請輸入對象":["Enter a name","상대를 입력하세요","Escribe un nombre","Indiquez un nom","नाम लिखें"],"「借入」每次僅能填一位":["Borrowed: one person at a time","빌림은 한 명만 입력","Prestado: solo una persona","Emprunt : une seule personne","उधार लिया: एक ही नाम"],"編輯時每筆僅能填一位":["One person per record when editing","수정 시 한 명만 입력","Al editar, una sola persona","Une seule personne en modification","बदलते समय एक ही नाम"],"改好了":["Saved","수정됨","Guardado","Modifié","सहेजा गया"],"開好了":["Created","만들었어요","Creada","Créé","बन गया"],"，每人約 {0}":[" · about {0} each"," · 1인당 약 {0}"," · {0} c/u"," · environ {0} chacun"," · हर एक लगभग {0}"],"（記在「{0}」）":[" (in {0})"," ({0}에 기록)"," (en {0})"," (dans {0})"," ({0} में)"],"只存了 {0} / {1} 筆，請檢查紀錄再補":["Only {0} of {1} saved. Please check.","{1}건 중 {0}건만 저장됨","Solo se guardaron {0} de {1}","Seulement {0} sur {1} enregistrées","{1} में से {0} ही सहेजी गईं"],"修改子帳本":["Edit sub-ledger","하위 장부 수정","Editar sublibreta","Modifier le sous-carnet","उप-खाता बदलें"],"在「{0}」新增子帳本":["New sub-ledger in {0}","{0}에 하위 장부 추가","Nueva sublibreta en {0}","Nouveau sous-carnet dans {0}","{0} में नया उप-खाता"],"編輯帳本":["Edit ledger","장부 수정","Editar libreta","Modifier le carnet","खाता बदलें"],"例如：花蓮三天、跨年":["e.g. New Year’s trip","예: 새해 여행","p. ej. Viaje de Año Nuevo","ex. Nouvel An","जैसे: नए साल की यात्रा"],"例如：寒假台灣":["e.g. Winter in Taiwan","예: 대만 겨울방학","p. ej. Invierno en Taiwán","ex. Hiver à Taïwan","जैसे: सर्दी की छुट्टी"],"把「日常」的 {0} 筆紀錄搬進來":["Move {0} Everyday records here","일상의 기록 {0}건 옮기기","Traer {0} registros de Diario","Déplacer ici {0} lignes du Quotidien","रोज़मर्रा की {0} एंट्री यहाँ लाएँ"],"日常的封面":["Everyday cover","일상 표지","Portada de Diario","Couverture Quotidien","रोज़मर्रा कवर"],"請輸入帳本名稱":["Enter a ledger name","장부 이름을 입력하세요","Escribe un nombre","Saisissez un nom","खाते का नाम लिखें"],"刪除「{0}」？":["Delete {0}?","{0} 삭제할까요?","¿Eliminar {0}?","Supprimer {0} ?","{0} हटाएँ?"],"裡面的紀錄會留在「{0}」。":["Its records stay in {0}.","기록은 {0}에 남아요.","Los registros quedan en {0}.","Les lignes restent dans {0}.","एंट्री {0} में रहेंगी।"],"子帳本會一起刪掉，紀錄不會刪掉，會移到「日常」。":["Sub-ledgers are deleted too. Records move to Everyday.","하위 장부도 삭제되고 기록은 일상으로 이동해요.","Se borran las sublibretas. Los registros pasan a Diario.","Les sous-carnets sont supprimés. Les lignes vont dans Quotidien.","उप-खाते भी हटेंगे। एंट्री रोज़मर्रा में जाएँगी।"],"紀錄不會刪掉，會移到「日常」。":["Records are kept and move to Everyday.","기록은 일상으로 이동해요.","Los registros pasan a Diario.","Les lignes vont dans Quotidien.","एंट्री रोज़मर्रा में जाएँगी।"],"本月":["This month","이번 달","Este mes","Ce mois","इस महीने"],"上月":["Last month","지난달","Mes pasado","Mois dernier","पिछला महीना"],"自訂期間":["Custom","기간 설정","Personalizado","Période","अपनी अवधि"],"開始":["From","시작","Desde","Début","से"],"結束":["To","종료","Hasta","Fin","तक"],"開始日期要比結束日期早":["Start must be before end","시작일이 종료일보다 빨라야 해요","El inicio debe ser antes del fin","Le début doit précéder la fin","शुरू की तारीख पहले होनी चाहिए"],"此期間尚無支出":["No spending in this period","이 기간에 지출 없음","Sin gastos en este periodo","Aucune dépense sur la période","इस अवधि में खर्च नहीं"],"花在哪裡":["Where it went","어디에 썼나","En qué se fue","Où c’est parti","कहाँ खर्च हुआ"],"花費分類圓餅圖，數字列在下方":["Spending by category; figures below","분류별 지출 차트, 금액은 아래","Gráfico por categoría; cifras abajo","Graphique par catégorie ; chiffres ci-dessous","श्रेणी चार्ट; आँकड़े नीचे"],"平均每天 {0}":["{0} per day","하루 평균 {0}","{0} al día","{0} par jour","रोज़ {0}"],"各子帳本":["By sub-ledger","하위 장부별","Por sublibreta","Par sous-carnet","उप-खाते अनुसार"],"未分子帳本":["Unassigned","미분류","Sin asignar","Non classé","बिना उप-खाता"],"每月花費":["Monthly spending","월별 지출","Gasto mensual","Dépenses par mois","महीनेवार खर्च"],"每天花費":["Daily spending","일별 지출","Gasto diario","Dépenses par jour","रोज़ का खर्च"],"最高 {0}":["Peak {0}","최고 {0}","Máximo {0}","Max {0}","सबसे ज़्यादा {0}"],"書本":["Books","책","Libros","Livres","किताब"],"翻閱":["Carousel","넘기기","Carrusel","Carrousel","पलटें"],"卡堆":["Stack","카드 더미","Pila","Pile","ढेर"],"書架":["Shelf","책장","Estante","Étagère","शेल्फ़"],"橫幅":["Banners","배너","Franjas","Bandeaux","पट्टी"],"靛藍":["Indigo","남색","Índigo","Indigo","नील"],"墨綠":["Forest","짙은 초록","Verde bosque","Vert forêt","गहरा हरा"],"莓紅":["Berry","베리","Frambuesa","Framboise","बेरी"],"黑白":["Mono","흑백","Monocromo","Monochrome","श्वेत-श्याम"],"跟隨系統":["System","시스템 설정","Sistema","Système","सिस्टम"],"淺色":["Light","라이트","Claro","Clair","लाइट"],"深色":["Dark","다크","Oscuro","Sombre","डार्क"],"開":["On","켬","Sí","Oui","चालू"],"關":["Off","끔","No","Non","बंद"],"使用中":["In use","사용 중","En uso","Utilisées","उपयोग में"],"未使用":["Hidden","미사용","Ocultas","Masquées","छिपी"],"還原":["Restore","복원","Restaurar","Rétablir","वापस लाएँ"],"＋ 新增分類":["＋ New category","＋ 분류 추가","＋ Nueva categoría","＋ Nouvelle catégorie","＋ नई श्रेणी"],"修改分類":["Edit category","분류 수정","Editar categoría","Modifier la catégorie","श्रेणी बदलें"],"圖示 {0}":["Icon {0}","아이콘 {0}","Icono {0}","Icône {0}","आइकन {0}"],"{0} 筆紀錄將改列「其他」。":["{0} records will move to Other.","{0}건이 기타로 바뀝니다.","{0} registros pasarán a Otros.","{0} lignes iront dans Autre.","{0} एंट्री अन्य में जाएँगी।"],"目前沒有紀錄使用此分類。":["No records use this category.","이 분류를 쓰는 기록이 없어요.","Ningún registro la usa.","Aucune ligne ne l’utilise.","किसी एंट्री में यह श्रेणी नहीं।"],"{0} 筆紀錄":["Records: {0}","기록 {0}건","Registros: {0}","Lignes : {0}","एंट्री: {0}"],"類型":["Type","유형","Tipo","Type","प्रकार"],"金額":["Amount","금액","Monto","Montant","राशि"],"幣別":["Currency","통화","Moneda","Devise","मुद्रा"],"是":["Yes","예","Sí","Oui","हाँ"],"否":["No","아니오","No","Non","नहीं"],"這個畫面不能存檔":["Can’t save files here","여기서는 파일을 저장할 수 없어요","Aquí no se puede guardar","Impossible d’enregistrer ici","यहाँ फ़ाइल नहीं सहेज सकते"],"備份好了":["Backed up","백업 완료","Copia lista","Sauvegardé","बैकअप हो गया"],"這個檔案不是記帳小本本的備份":["This isn’t a 小本本 backup","小本本 백업 파일이 아니에요","No es una copia de 小本本","Ce n’est pas une sauvegarde 小本本","यह 小本本 का बैकअप नहीं है"],"匯入備份？":["Import backup?","백업을 가져올까요?","¿Importar copia?","Importer la sauvegarde ?","बैकअप आयात करें?"],"{0} 筆紀錄、{1} 個帳本。現在的資料會保留。":["Records: {0}, ledgers: {1}. Current data is kept.","기록 {0}건, 장부 {1}개. 현재 데이터는 유지돼요.","Registros: {0}, libretas: {1}. Se conservan tus datos.","Lignes : {0}, carnets : {1}. Vos données sont conservées.","एंट्री: {0}, खाते: {1}। मौजूदा डेटा रहेगा।"],"匯入":["Import","가져오기","Importar","Importer","आयात"],"匯入好了":["Imported","가져왔어요","Importado","Importé","आयात हो गया"],"匯入沒有完成，再試一次":["Import didn’t finish. Try again.","가져오기 실패. 다시 시도하세요.","No terminó la importación. Reintenta.","Import incomplet. Réessayez.","आयात अधूरा। फिर कोशिश करें।"],"存好了":["Saved","저장됨","Guardado","Enregistré","सहेजा गया"],"截至 {0}・共 {1} 筆":["As of {0} · {1} records","{0} 기준 · {1}건","Al {0} · {1} registros","Au {0} · {1} lignes","{0} तक · {1} एंट्री"],"目前沒有可分享的紀錄":["Nothing to share yet","공유할 기록이 없어요","Nada para compartir","Rien à partager","साझा करने को कुछ नहीं"],"分享全部帳款":["Share all debts","전체 정산 공유","Compartir todas las deudas","Partager tous les comptes","सारा उधार साझा करें"],"分享「{0}」":["Share {0}","{0} 공유","Compartir {0}","Partager {0}","{0} साझा करें"],"總覽":["Summary","요약","Resumen","Résumé","सारांश"],"每筆明細":["Every record","상세 내역","Detalle","Détail","पूरा विवरण"],"帳款明細・{0}":["Debts · {0}","정산 내역 · {0}","Deudas · {0}","Comptes · {0}","उधार · {0}"],"{0}・明細":["{0} · details","{0} · 내역","{0} · detalle","{0} · détail","{0} · विवरण"],"應收 {0}":["Owed to me {0}","받을 금액 {0}","Por cobrar {0}","À recevoir {0}","लेना {0}"],"應付 {0}":["I owe {0}","줄 금액 {0}","Por pagar {0}","À payer {0}","देना {0}"],"總支出 {0}":["Total {0}","총지출 {0}","Total {0}","Total {0}","कुल {0}"],"圖片只放最近 {0} 筆，完整的請存 PDF。":["Image shows the latest {0}. Save a PDF for all.","이미지는 최근 {0}건만. 전체는 PDF로.","La imagen muestra los últimos {0}. Usa PDF para todo.","L’image montre les {0} dernières. PDF pour tout.","चित्र में आख़िरी {0}। पूरे के लिए PDF।"],"這裡不能直接分享，請截圖或長按圖片。":["Can’t share here. Screenshot or long-press.","바로 공유할 수 없어요. 캡처하거나 길게 누르세요.","No se puede compartir aquí. Haz captura.","Partage impossible ici. Faites une capture.","यहाँ साझा नहीं हो सकता। स्क्रीनशॉट लें।"],"{0} 天":["{0} days","{0}일","{0} días","{0} jours","{0} दिन"],"總共花了":["Total spent","총 사용 금액","Gastado en total","Dépensé au total","कुल खर्च"],"花最多的一天":["Biggest day","가장 많이 쓴 날","Día de mayor gasto","Plus grosse journée","सबसे महँगा दिन"],"最大的一筆":["Biggest record","가장 큰 지출","Mayor gasto","Plus grosse dépense","सबसे बड़ा खर्च"],"讀取失敗，重新整理看看":["Couldn’t load. Refresh.","불러오지 못했어요. 새로고침하세요.","No cargó. Actualiza.","Échec du chargement. Actualisez.","लोड नहीं हुआ। रीफ़्रेश करें।"],"這個畫面無法儲存，請登入 Claude 後打開":["Sign in to Claude to save here","저장하려면 Claude에 로그인하세요","Inicia sesión en Claude para guardar","Connectez-vous à Claude pour enregistrer","सहेजने के लिए Claude में साइन इन करें"],"偵測到你不是用手機":["You’re not on a phone","휴대폰이 아니에요","No estás en un teléfono","Vous n’êtes pas sur un téléphone","आप फ़ोन पर नहीं हैं"],"小本本是為手機設計的，建議用手機開啟。":["小本本 is designed for phones. Open it on yours for the best experience.","小本本은 휴대폰용이에요. 휴대폰에서 열어 주세요.","小本本 está hecho para el teléfono. Ábrelo ahí.","小本本 est conçu pour le téléphone. Ouvrez-le là.","小本本 फ़ोन के लिए बना है। फ़ोन पर खोलें।"],"仍要繼續":["Continue anyway","그래도 계속","Continuar igual","Continuer quand même","फिर भी जारी रखें"]};
+let lang='zh-TW';try{lang=localStorage.getItem('xbb-lang')||lang}catch(e){}
+const T=(k,...a)=>{const i=LANGS.findIndex(l=>l[0]===lang),v=i>0&&DICT[k]?DICT[k][i-1]:k;return a.length?v.replace(/\{(\d)\}/g,(m,n)=>a[n]):v};
+const dfmt=(d,o)=>new Intl.DateTimeFormat(lang,{timeZone:'UTC',...o}).format(new Date(d+'T00:00:00Z'));
+const weekNames=style=>[1,2,3,4,5,6,7].map(n=>dfmt('2023-01-0'+n,{weekday:style}));
+/* translate the fixed parts of the page, remembering the original wording */
+const marked=[];
+function collect(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('script,#splash,#list')?2:DICT[n.data.trim()]?1:2});
+  for(let n;n=w.nextNode();){const k=n.data.trim(),raw=n.data;marked.push(()=>n.data=raw.replace(k,T(k)))}
+  document.querySelectorAll('[aria-label],[placeholder],[alt]').forEach(e=>['aria-label','placeholder','alt'].forEach(a=>{const k=e.getAttribute(a);if(k&&DICT[k])marked.push(()=>e.setAttribute(a,T(k)))}));
+}
+function applyLang(){root.lang=lang;marked.forEach(f=>f())}
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+let col=null,records=[],books=[],cfg={mode:'auto',accent:'indigo',motion:true,book:'all',last:''};
+let kind='me',tab='all',cat='餐飲',range=null,picked=null,openWho=null,editing=null,editBook=null,timer,fresh=true,shown={},newIds=[],holding=false,expr='',step=1,openCat=null;
+const rootOf=id=>{const b=bookById(id);return b&&parentOf(b)||id};
+const subsOf=id=>id&&id!=='all'?books.filter(k=>parentOf(k)===id):[];
+const CATS=[
+ ['餐飲','M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 3c-2.5 2-3 6-3 9h3v9'],
+ ['飲料','M5 8h14l-2 13H7zM4 8h16M12 8l2-6h3'],
+ ['交通','M5 16V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10zM5 11h14M8 16v3M16 16v3'],
+ ['購物','M5 8h14l-1 13H6zM9 10V6a3 3 0 0 1 6 0v4'],
+ ['日用品','M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6'],
+ ['娛樂','M4 7h16v4a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v11'],
+ ['醫療','M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'],
+ ['其他','M5 12h.01M12 12h.01M19 12h.01']];
+const DEFAULT_ON=['餐飲','飲料','交通','購物','娛樂','其他'];
+const mineCats=()=>cfg.mine||[];
+const builtOn=()=>cfg.on||DEFAULT_ON;
+const allKeys=()=>[...CATS.map(c=>c[0]).filter(n=>n!=='其他'),...mineCats().map(c=>c.id),'其他'];
+const activeKeys=()=>allKeys().filter(k=>k==='其他'||builtOn().includes(k)||mineCats().some(c=>c.id===k));
+const custom=k=>mineCats().find(c=>c.id===k);
+const catOf=r=>CATS.some(c=>c[0]===r.cat)||custom(r.cat)?r.cat:'其他';
+const ICONS=[...CATS.map(c=>c[1]),
+ 'M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a2.5 2.5 0 0 1 0 5h-1M8 3v2M12 3v2',
+ 'M5 17l1-6 2-4h8l2 4 1 6zM7 17v2M17 17v2M6 11h12',
+ 'M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z',
+ 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-6 0-5-6 0 0 5-6 6 0 0 0',
+ 'M3 9l9-5 9 5-9 5zM7 12v4c3 3 7 3 10 0v-4',
+ 'M2 12l20-8-6 17-4-7z',
+ 'M6 4h12v16H6zM9 8h6M9 12h6M9 16h3',
+ 'M4 12h3v6H4zM17 6h3v12h-3zM10.5 9h3v9h-3z',
+ 'M12 3l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z',
+ 'M8 3h8v18H8zM11 18h2'];
+const catName=k=>custom(k)?.n||T(k);
+const iconPath=k=>ICONS[custom(k)?.i??CATS.findIndex(c=>c[0]===k)]||ICONS[7];
+const colorNo=k=>custom(k)?.c??Math.max(0,CATS.findIndex(c=>c[0]===k));
+const color=k=>'var(--c'+(colorNo(k)+1)+')';
+const fmt=(n,c)=>c==='USD'?'US$'+(n/100).toLocaleString('en-US'):'NT$'+n.toLocaleString('en-US');
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,cls,fn)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
+const NS='http://www.w3.org/2000/svg',svg=(tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);return e};
+const icon=n=>{const b=el('span',null,'ic'),s=svg('svg',{viewBox:'0 0 24 24',class:'i','aria-hidden':'true'});s.append(svg('path',{d:iconPath(n)}));b.style.setProperty('--k',color(n));b.append(s);return b};
+const mine=r=>r.kind!=='owe';
+const label=r=>r.what||catName(catOf(r));
+const open_=r=>(r.kind==='owe'||r.kind==='iou')&&!r.paid;
+const net=rs=>total(rs.filter(r=>r.kind==='owe'))-total(rs.filter(r=>r.kind==='iou'));
+const netText=n=>n<0?T('待付款')+' '+fmt(-n,'TWD'):n>0?T('待收款')+' '+fmt(n,'TWD'):T('已結清');
+const names=()=>$('who').value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean);
+const todayStr=()=>{const t=new Date();return new Date(t-t.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const shift=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const sums=rs=>{const o={};rs.forEach(r=>o[r.cur]=(o[r.cur]||0)+r.amt);return Object.entries(o).sort().map(([c,n])=>fmt(n,c))};
+const money=rs=>sums(rs).join(' + ')||'NT$0';
+const total=rs=>rs.reduce((s,r)=>s+(r.cur==='USD'?0:r.amt),0);
+const dayName=d=>d===todayStr()?T('今天'):d===shift(todayStr(),-1)?T('昨天'):dfmt(d,{month:'short',day:'numeric',weekday:'short'});
+const moving=()=>cfg.motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const uid=p=>p+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+
+/* books */
+const bookById=id=>books.find(b=>b.id===id);
+const bookOf=r=>bookById(r.book)?r.book:'';
+const parentOf=b=>b.parent&&bookById(b.parent)?b.parent:'';
+const scopeId=()=>cfg.book==='all'||cfg.book===''||bookById(cfg.book)?cfg.book:'all';
+const inBook=(r,id)=>id==='all'||bookOf(r)===id||(id&&bookOf(r)&&parentOf(bookById(bookOf(r)))===id);
+const bookName=id=>id==='all'?T('全部'):id===''?T('日常'):bookById(id)?.name||T('日常');
+const ordered=()=>books.filter(b=>!parentOf(b)).flatMap(b=>[b,...books.filter(k=>parentOf(k)===b.id)]);
+const fillSelect=(sel,opts,value)=>{sel.replaceChildren(...opts.map(([v,t])=>{const o=el('option',t);o.value=v;return o}));sel.value=value};
+
+/* motion helpers */
+function shut(d){
+  if(!d.open||d.dataset.closing)return;
+  if(!moving())return d.close();
+  d.dataset.closing=1;
+  const a=d.animate([{transform:d.style.transform||'none'},{transform:'translateY(100%)'}],{duration:220,easing:'ease-in'});
+  a.onfinish=()=>{delete d.dataset.closing;d.style.transform='';d.close()};
+}
+function show(d){d.style.transform='';if(!d.open)d.showModal()}
+function count(node,value){
+  const from=shown[node.id]??0;shown[node.id]=value;
+  if(!moving()||from===value)return node.textContent=fmt(value,'TWD');
+  const t0=performance.now();
+  const step=t=>{if(shown[node.id]!==value)return;const p=Math.min((t-t0)/850,1);node.textContent=fmt(Math.round(from+(value-from)*(1-(1-p)**3)),'TWD');if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+const grow=(node,prop,value)=>{if(fresh&&moving()){node.style[prop]='0';requestAnimationFrame(()=>requestAnimationFrame(()=>node.style[prop]=value))}else node.style[prop]=value};
+
+function toast(text,undo){
+  clearTimeout(timer);$('toast').hidden=true;void $('toast').offsetWidth;$('tmsg').textContent=text;$('toast').hidden=false;
+  $('undo').hidden=!undo;$('undo').onclick=()=>{$('toast').hidden=true;undo()};
+  timer=setTimeout(()=>$('toast').hidden=true,4500);
+}
+function ask(title,body,labelText,danger,fn){
+  $('atitle').textContent=title;$('abody').textContent=body;$('yes').textContent=labelText;
+  $('yes').className=danger?'':'ok';
+  $('yes').onclick=()=>{$('ask').close();fn()};
+  $('ask').showModal();
+}
+$('no').onclick=()=>$('ask').close();
+const fail=()=>toast(T('儲存失敗，請再試一次'));
+
+async function setPaid(rs,paid){try{for(const r of rs)await col.doc(r.id).update({paid})}catch(e){fail()}}
+const markPaid=rs=>setPaid(rs,true).then(()=>toast(T('結清 {0}',money(rs)),()=>setPaid(rs,false)));
+
+function recRow(r,inPerson){
+  const row=el('div',null,'rec front'),tap=btn(null,'tap',()=>openSheet(r)),mid=el('span',null,'grow');
+  const sub=[];
+  if(inPerson)sub.push(dayName(r.date),T(r.kind==='iou'?'待付款':'待收款'));
+  else{
+    if(r.kind==='me'){if(r.what)sub.push(catName(catOf(r)))}else sub.push(r.who+'・'+T(r.kind==='treat'?'招待':r.kind==='iou'?(r.paid?'已付款':'待付款'):r.paid?'已收款':'待收款'));
+    if(bookOf(r)&&bookOf(r)!==scopeId())sub.push(bookName(bookOf(r)));
+  }
+  mid.append(el('div',label(r)),el('div',sub.join('・'),'sub'));
+  tap.setAttribute('aria-label',T('編輯 {0}',label(r))+' '+fmt(r.amt,r.cur));
+  tap.append(icon(catOf(r)),mid,el('span',fmt(r.amt,r.cur),'amt'));row.append(tap);
+  if(inPerson)row.append(btn(T('結清'),'pill',()=>markPaid([r])));
+  else if((r.kind==='owe'||r.kind==='iou')&&r.paid){const s=btn(T('清'),'seal',()=>setPaid([r],false).then(()=>toast(T('改為未結清'))));s.setAttribute('aria-label',T('改為未結清'));row.append(s)}
+  const wrap=swipeable(row,()=>askDelete(r),at=>recMenu(r,at));wrap.dataset.id=r.id;
+  return wrap;
+}
+function swipeable(front,del,menu){
+  const wrap=el('div',null,'swipe'),kill=btn(T('刪除'),'kill',()=>{close();del()});
+  let x=null,y,base=0,dx=0,mode='',hold,block=false;
+  const close=()=>{base=0;front.style.transform='';setTimeout(()=>{if(!base)wrap.classList.remove('open')},250)};
+  front.addEventListener('pointerdown',e=>{
+    if(e.button)return;x=e.clientX;y=e.clientY;mode='';dx=base;block=false;if(!base)wrap.classList.add('pressing');
+    hold=setTimeout(()=>{x=null;block=true;navigator.vibrate?.(15);menu(wrap)},480);
+  });
+  front.addEventListener('pointermove',e=>{
+    if(x===null)return;const mx=e.clientX-x,my=e.clientY-y;
+    if(!mode&&Math.hypot(mx,my)>9){clearTimeout(hold);wrap.classList.remove('pressing');mode=Math.abs(mx)>Math.abs(my)?'h':'v';if(mode==='h'){wrap.classList.add('open');front.classList.add('drag');front.setPointerCapture(e.pointerId)}}
+    if(mode==='h'){dx=Math.max(-120,Math.min(0,base+mx));front.style.transform='translateX('+dx+'px)'}
+  });
+  const end=()=>{
+    clearTimeout(hold);wrap.classList.remove('pressing');if(x===null)return;x=null;
+    if(mode!=='h')return;block=true;front.classList.remove('drag');
+    if(dx<-44){base=-88;front.style.transform='translateX(-88px)'}else close();
+  };
+  front.addEventListener('pointerup',end);front.addEventListener('pointercancel',end);
+  front.addEventListener('click',e=>{if(block||base){e.stopPropagation();e.preventDefault();if(!block)close();block=false}},true);
+  front.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(hold);if(!$('menu').open){x=null;block=true;menu(wrap)}});
+  wrap.append(kill,front);return wrap;
+}
+let popAt=0,lifted=null;
+function openMenu(title,items,at){
+  const d=$('menu');
+  $('mtitle').textContent=title;
+  $('mlist').replaceChildren(...items.map(([t,fn,cls])=>btn(t,cls||'',()=>{d.close();unlift();fn()})));
+  if(d.open)return;
+  d.classList.toggle('pop',!!at);d.style.left=d.style.top=d.style.transformOrigin='';d.setAttribute('aria-label',title);
+  show(d);
+  if(!at)return;
+  popAt=Date.now();lifted=at;at.classList.remove('pressing');at.classList.add('lifted');
+  const r=at.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight,vw=root.clientWidth,vh=innerHeight;
+  const below=r.bottom+8+h<=vh-12,left=Math.max(12,Math.min(vw-w-12,r.right-w-8));
+  d.style.left=left+'px';d.style.top=Math.max(12,below?r.bottom+8:r.top-h-8)+'px';d.style.transformOrigin='right '+(below?'top':'bottom');
+}
+const unlift=()=>{lifted?.classList.remove('lifted','pressing');lifted=null};
+function slideOut(n){
+  n.style.overflow='hidden';
+  n.animate([{height:n.offsetHeight+'px',opacity:1,transform:'none'},{height:n.offsetHeight+'px',opacity:0,transform:'translateX(-100%)',offset:.55},{height:'0px',marginTop:'0px',marginBottom:'0px',opacity:0,transform:'translateX(-100%)'}],{duration:380,fill:'forwards',easing:'ease-in-out'});
+}
+function crossOut(id){
+  $('toast').hidden=true;holding=true;const on=moving();
+  if(on)document.querySelectorAll('#list [data-id="'+id+'"]').forEach(n=>n.matches('.cardwrap')?n.animate([{transform:'none',opacity:1},{transform:'translateY(-28px) rotate(-7deg) scale(1.07)',opacity:1,offset:.3},{transform:'translateY(110vh) rotate(34deg) scale(.8)',opacity:.6}],{duration:720,fill:'forwards',easing:'cubic-bezier(.55,0,.8,.5)'}):slideOut(n));
+  setTimeout(()=>burst('已刪除',true),on?340:0);setTimeout(()=>{holding=false;fresh=false;render()},on?1150:0);
+}
+function askDelete(r,after){
+  ask(T('刪除這筆紀錄？'),label(r)+'・'+fmt(r.amt,r.cur),T('刪除'),true,()=>{crossOut(r.id);col.doc(r.id).delete().then(()=>after?.(),()=>{holding=false;fail()})});
+}
+function recMenu(r,at){
+  openMenu(label(r)+'・'+fmt(r.amt,r.cur),[
+    [T('編輯'),()=>openSheet(r)],
+    [T('複製此筆'),()=>{const{id,...data}=r,nid=uid('');newIds=[nid];col.doc(nid).set({...data,date:todayStr(),at:Date.now(),paid:false}).then(()=>{burst(r.amt)},fail)}],
+    ...(r.kind==='owe'||r.kind==='iou'?[[T(r.paid?'改為未結清':'標記為已結清'),()=>r.paid?setPaid([r],false):markPaid([r])]]:[]),
+    [T('移至其他帳本'),()=>openMenu(T('移至'),[['',''],...ordered().map(b=>[b.id,b])].filter(([v])=>v!==bookOf(r)).map(([v,b])=>[b&&parentOf(b)?bookName(parentOf(b))+' › '+b.name:bookName(v),()=>col.doc(r.id).update({book:v}).then(()=>toast(T('已移動'),()=>col.doc(r.id).update({book:bookOf(r)}).catch(fail)),fail)]))],
+    [T('加入常用項目'),()=>{cfg.quick=[...(cfg.quick||[]).filter(q=>qkey(q)!==qkey(r)),{cat:catOf(r),amt:r.amt,what:r.what||''}];saveCfg();burst('已加入常用')}],
+    [T('刪除'),()=>askDelete(r),'red']],at);
+}
+function burst(what,gone){
+  if(!moving())return;
+  const b=$('burst');b.querySelector('b').textContent=typeof what==='number'?'＋'+fmt(what,'TWD'):'';b.setAttribute('aria-label',T(typeof what==='number'?'已新增':what));
+  b.classList.toggle('gone',!!gone);b.classList.toggle('mute',typeof what!=='number');
+  // adding a record gets a slightly bigger card and a little sprinkle
+  if(typeof what==='number')setTimeout(()=>navigator.vibrate?.(15),380);$('tick').setAttribute('d',gone?'M23 23l18 18M41 23L23 41':'M20 33l9 9 16-18');
+  [b,$('ring'),$('tick'),$('halo')].forEach(n=>n.getAnimations().forEach(a=>a.cancel()));
+  b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.82)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.14},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.82},{opacity:0,transform:'translate(-50%,-58%) scale(.96)'}],{duration:1350,easing:'ease-in-out'});
+  $('ring').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:520,delay:60,fill:'both',easing:'cubic-bezier(.45,0,.55,.9)'});
+  $('tick').animate([{strokeDashoffset:1,opacity:0},{strokeDashoffset:.97,opacity:1,offset:.03},{strokeDashoffset:0,opacity:1}],{duration:360,delay:390,fill:'both',easing:'cubic-bezier(.2,.7,.3,1)'});
+  $('halo').animate([{opacity:0,transform:'scale(1)'},{opacity:.6,transform:'scale(1.08)',offset:.2},{opacity:0,transform:'scale(1.45)'}],{duration:520,delay:480,easing:'ease-out'});
+  b.querySelector('b').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,delay:330,fill:'backwards'});
+}
+
+/* home: only ledgers. inside a ledger: sub-ledger chips */
+const COVERS=['var(--al)','#1d6b50','#a8375f','#7a5230','#3d4152','#14707e','#6a3f9e'];
+const PALETTE=[...COVERS,'#4a5578','#b4552d','#222630'],STYLES=[['plain','素面'],['stripe','斜紋'],['dot','點點'],['grid','方格'],['wave','波紋'],['photo','照片']];
+const autoColor=id=>id?COVERS[Math.max(0,books.filter(b=>!parentOf(b)).findIndex(b=>b.id===id))%COVERS.length]:'#4a5578';
+const skin=id=>(id?bookById(id):cfg.daily)||{};
+const coverColor=id=>{const c=skin(id).color;return PALETTE.includes(c)?c:autoColor(id)};
+const okPhoto=p=>typeof p==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p);
+function dress(n,color,cover,photo){
+  n.style.setProperty('--k',color);
+  n.dataset.style=cover==='photo'&&!okPhoto(photo)?'plain':cover||'plain';
+  n.style.backgroundImage='';if(n.dataset.style==='photo')n.style.setProperty('background-image','url('+photo+')','important');
+}
+let look={};
+function drawLook(){
+  dress($('look2').querySelector('.nb'),look.color,look.cover,look.photo);
+  $('swatches').replaceChildren(...PALETTE.map((c,i)=>{const b=btn('',c===look.color?'on':'',()=>{look.color=c;if(look.cover==='photo')look.cover='plain';drawLook()});b.style.setProperty('--k',c);b.setAttribute('aria-label',T('顏色 {0}',i+1));b.setAttribute('aria-pressed',c===look.color);return b}));
+  $('styles').replaceChildren(...STYLES.map(([k,n])=>{const mine=k==='photo',on=k===look.cover,has=mine&&okPhoto(look.photo);
+    // your own photo is not a preset: it gets its own row
+    const b=btn(mine?null:T(n),(on?'on':'')+(mine?' own':''),()=>{if(mine&&(on||!has))return $('photo').click();look.cover=k;drawLook()});
+    if(mine){
+      const pic=el('i');
+      if(has)pic.style.backgroundImage='url('+look.photo+')';
+      else{const g=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});g.append(svg('rect',{x:3,y:5,width:18,height:14,rx:3}),svg('circle',{cx:8.5,cy:10,r:1.5}),svg('path',{d:'M5 17l5-5 4 4 2-2 3 3'}));pic.append(g)}
+      b.append(pic,el('span',T(has?(on?'更換照片':'使用照片'):'上傳照片')),el('em','＋'));
+    }
+    b.setAttribute('aria-pressed',on);return b}));
+}
+$('photo').onchange=async()=>{
+  const f=$('photo').files[0];$('photo').value='';if(!f)return;
+  try{
+    const img=await createImageBitmap(f),c=document.createElement('canvas');c.width=360;c.height=480;
+    const k=Math.max(360/img.width,480/img.height);c.getContext('2d').drawImage(img,(360-img.width*k)/2,(480-img.height*k)/2,img.width*k,img.height*k);
+    let q=.75,data=c.toDataURL('image/jpeg',q);while(data.length>45000&&q>.25)data=c.toDataURL('image/jpeg',q-=.1);
+    look.photo=data;look.cover='photo';drawLook();
+  }catch(e){$('berr').textContent=T('無法讀取這張照片，請改用其他照片')}
+};
+function card(id){
+  const book=bookById(id),d=el('div',null,'swipe cardwrap'),own=records.filter(r=>inBook(r,id)),subs=subsOf(id).length,waiting=new Set(own.filter(open_).map(r=>r.who)).size;
+  dress(d,coverColor(id),skin(id).cover,skin(id).photo);d.dataset.id=id;
+  const items=(book?[['開啟',()=>openBook(d,id)],['分享／匯出',()=>openShare(id)],['編輯／換封面',()=>openBookEdit(book)],['刪除帳本',()=>askDeleteBook(book),'red']]:[['開啟',()=>openBook(d,'')],['換封面',()=>openBookEdit(null,null,true)],['分享／匯出',()=>openShare('')]]).map(([n,...x])=>[T(n),...x]);
+  const pop=()=>openMenu(bookName(id),items,d);
+  let t,held=false,x,y;const stop=()=>{clearTimeout(t);d.classList.remove('pressing')};
+  const go=btn(null,'book',()=>{if(!held)openBook(d,id);held=false});
+  // a leading date in the name becomes a small line above it
+  const m=bookName(id).match(/^(\d{4}(?:[./-]\d{1,2}){0,2})\s*(.+)$/);
+  if(m)go.append(el('small',m[1]));go.append(el('b',m?m[2]:bookName(id)),el('em',T('{0} 筆',own.length),'n'));
+  if(waiting){const o=el('i',null,'owe');o.title=T('{0} 人未結清',waiting);go.append(o)}
+  go.onpointerdown=e=>{held=false;x=e.clientX;y=e.clientY;d.classList.add('pressing');t=setTimeout(()=>{held=true;navigator.vibrate?.(15);pop()},480)};
+  go.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>9)stop()};
+  go.onpointerup=go.onpointerleave=go.onpointercancel=stop;
+  go.oncontextmenu=e=>{e.preventDefault();stop();if(!$('menu').open){held=true;pop()}};
+  const more=btn('⋯','more',pop);more.setAttribute('aria-label',T('{0} 的選項',bookName(id)));
+  d.append(go,more);return d;
+}
+function home(list){
+  const tops=books.filter(b=>!parentOf(b)),daily=records.some(r=>!bookOf(r));
+  const cards=[...tops].reverse().map(b=>card(b.id));
+  if(daily||!tops.length)cards.push(card(''));
+  const lay=LAYOUTS.some(([k])=>k===cfg.layout)?cfg.layout:'book';
+  list.dataset.layout=lay;list.classList.toggle('solo',cards.length===1&&lay==='book');
+  if(lay==='deck')requestAnimationFrame(tilt);
+  list.append(...cards,Object.assign(btn('＋','newb',()=>openBookEdit()),{ariaLabel:T('新增帳本')}));
+}
+function openScope(){
+  const id=scopeId(),top=rootOf(id);if(!top)return;
+  const subs=subsOf(top);
+  if(!subs.length)return openBookEdit(null,top);
+  const sum=v=>fmt(total(records.filter(r=>mine(r)&&inBook(r,v))),'TWD');
+  const rows=[[top,T('全部')],...subs.map(k=>[k.id,k.name])];
+  openMenu(T('看哪一部分？'),[...rows.map(([v,n])=>[n,()=>pickSub(v),'sc'+(v===id?' on':'')]),[T('＋ 新增子帳本'),()=>openBookEdit(null,top),'plus'],[T('改名或刪除子帳本'),()=>setTab('book'),'quiet']]);
+  [...$('mlist').children].slice(0,rows.length).forEach((b,i)=>b.replaceChildren(el('span',rows[i][1]),el('em',sum(rows[i][0]))));
+}
+$('scope').onclick=openScope;
+
+/* header styles */
+const HEADS=[['simple','簡潔'],['bars','七天長條'],['ring','圓環'],['line','累積曲線'],['cats','分類比例'],['receipt','收據']];
+const headStyle=()=>HEADS.some(h=>h[0]===cfg.head)?cfg.head:'simple';
+function drawHead(rs,spent,grew){
+  const style=headStyle(),box=$('hv'),t=todayStr(),sum=total(spent);
+  document.querySelector('.cover').dataset.head=style;box.replaceChildren();
+  const cats=()=>{const a=allKeys().map(n=>({n,v:total(spent.filter(r=>catOf(r)===n))})).filter(x=>x.v).sort((x,y)=>y.v-x.v);
+    return a.length>4?[...a.slice(0,3),{n:'',v:a.slice(3).reduce((s,x)=>s+x.v,0)}]:a};
+  const fade=[1,.68,.46,.3],nameOf=x=>x.n?catName(x.n):T('其餘'),pct=v=>Math.round(v/sum*100)+'%';
+  const keyList=list=>{const k=el('div',null,'keys');list.forEach((x,i)=>{const d=el('div'),m=el('i');m.style.opacity=fade[i];d.append(m,el('span',nameOf(x)),el('b',pct(x.v)));k.append(d)});if(!list.length)k.append(el('div',T('還沒有支出')));return k};
+  const anim=(n,frames,delay=0)=>{if(grew&&moving())n.animate(frames,{duration:600,delay,fill:'backwards',easing:'cubic-bezier(.3,1.3,.5,1)'})};
+  if(style==='bars'){
+    const days=[6,5,4,3,2,1,0].map(n=>shift(t,-n)),v=days.map(d=>total(rs.filter(r=>mine(r)&&r.date===d))),top=Math.max(...v,1),w=el('div',null,'wk');
+    days.forEach((d,i)=>{const c=el('div',null,d===t?'now':''),bar=el('i');bar.style.height=Math.round(v[i]/top*36)+'px';anim(bar,[{transform:'scaleY(0)'},{transform:'none'}],i*50);c.append(bar,el('span',dfmt(d,{weekday:'narrow'})));w.append(c)});
+    box.append(w);
+  }else if(style==='ring'){
+    const wrap=el('div',null,'hring'),d=el('div',null,'d'),ring=svg('svg',{viewBox:'0 0 120 120','aria-hidden':'true'}),list=cats();
+    const arc=(len,off,op)=>{const c=svg('circle',{cx:60,cy:60,r:52,fill:'none',stroke:'#fff','stroke-width':13,pathLength:100,'stroke-dasharray':len+' '+(100-len),'stroke-dashoffset':-off,'stroke-opacity':op});ring.append(c);return c};
+    arc(100,0,.14);let off=0;
+    list.forEach((x,i)=>{const p=x.v/sum*100,len=Math.max(p-(list.length>1?1:0),.4);anim(arc(len,off,fade[i]),[{strokeDasharray:'0 100'},{strokeDasharray:len+' '+(100-len)}]);off+=p});
+    d.append(ring,el('div',fmt(sum,'TWD'),'c'));wrap.append(d,keyList(list));box.append(wrap);
+  }else if(style==='line'){
+    const ds=spent.map(r=>r.date).sort(),last=ds.length&&ds[ds.length-1]>t?ds[ds.length-1]:t;
+    let start=ds[0]||t;if(start>shift(last,-6))start=shift(last,-6);if(start<shift(last,-59))start=shift(last,-59);
+    const days=[];for(let d=start;d<=last;d=shift(d,1))days.push(d);
+    const v=days.map(d=>total(spent.filter(r=>r.date<=d))),top=Math.max(...v,1);
+    const pts=v.map((n,i)=>(i/(days.length-1)*300).toFixed(1)+','+(72-n/top*66).toFixed(1)).join(' ');
+    const g=svg('svg',{viewBox:'0 0 300 76',preserveAspectRatio:'none',role:'img','aria-label':T('累積支出曲線')});
+    g.append(svg('polygon',{points:'0,76 '+pts+' 300,76',fill:'#fff','fill-opacity':.14}),svg('polyline',{points:pts,fill:'none',stroke:'#fff','stroke-width':2.5,'stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}));
+    anim(g,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}]);
+    const day=d=>(+d.slice(5,7))+'/'+(+d.slice(8)),ax=el('div',null,'ax');ax.append(el('span',day(start)),el('span',day(last)));
+    const w=el('div',null,'hline');w.append(g,ax);box.append(w);
+  }else if(style==='cats'){
+    const list=cats(),bar=el('div',null,'hbar');
+    list.forEach((x,i)=>{const m=el('i');m.style.flex=x.v+' 1 0';m.style.opacity=fade[i];bar.append(m)});
+    anim(bar,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}]);
+    box.append(bar,keyList(list));
+  }else if(style==='receipt'){
+    const p=el('div',null,'receipt'),line=(a,b,c)=>{const d=el('div',null,c);d.append(el('span',a),el('b',b));return d},list=cats();
+    list.forEach(x=>p.append(line(nameOf(x),fmt(x.v,'TWD'))));
+    if(!list.length)p.append(line(T('還沒有支出'),'—'));
+    p.append(line(T('合計・{0} 筆',spent.length),fmt(sum,'TWD'),'sum'));
+    anim(p,[{transform:'translateY(-18px)',opacity:0},{transform:'none',opacity:1}]);box.append(p);
+  }
+}
+$('headBtn').onclick=()=>{
+  const art={simple:'M20 20h24M10 30h44',bars:'M10 40v-8M18 40v-16M26 40v-6M34 40v-28M42 40v-12M50 40v-20',ring:'M32 8a16 16 0 1 0 16 16M38 9a16 16 0 0 1 9 9',line:'M6 40l13-6 10 2 11-16 8 3 10-13',cats:'M8 18h26M40 18h8M54 18h2M10 32h14M38 32h14',receipt:'M18 6h28v36l-5-3-4 3-5-3-5 3-4-3-5 3zM25 15h14M25 23h14M32 31h7'};
+  $('headList').replaceChildren(...HEADS.map(([k,n])=>{
+    const on=k===headStyle(),b=btn(null,on?'on':'',()=>{shut($('heads'));cfg.head=k;saveCfg();setTimeout(()=>{fresh=true;render();scrollTo(0,0)},240)}),g=svg('svg',{viewBox:'0 0 64 48','aria-hidden':'true'});
+    g.append(svg('path',{d:art[k]}));b.append(g,el('span',T(n)));b.setAttribute('aria-pressed',on);return b}));
+  show($('heads'));
+};
+function pickSub(id){
+  if(id===cfg.book)return;
+  cfg.book=id;openCat=null;query='';calM=calD=null;fresh=true;saveCfg();render();
+  if(moving())stagger();
+}
+function recordList(list,rs){
+  let day,g;
+  rs.forEach(r=>{
+    if(r.date!==day){
+      day=r.date;const sp=rs.filter(x=>x.date===day&&mine(x)),h=el('div',null,'dh'),left=el('span'),t=todayStr();
+      const wd=day===t?T('今天'):day===shift(t,-1)?T('昨天'):dfmt(day,{weekday:'short'});
+      left.append(el('b',+day.slice(8)),el('small',dfmt(day,day.slice(0,4)===t.slice(0,4)?{month:'short'}:{year:'numeric',month:'short'})+'・'+wd));
+      h.append(left,el('em',sp.length?T('支出 {0}',money(sp)):''));
+      g=el('section',null,'group daycard');g.append(h);list.append(g);
+    }
+    g.append(recRow(r,false));
+  });
+  if(!rs.length){const e=el('div',null,'blank');e.setAttribute('aria-label',T('尚無紀錄'));e.append($('drawer').querySelector('.logo').cloneNode(true));list.append(e)}
+}
+let calM=null,calD=null;
+const short=n=>n<10000?n.toLocaleString('en-US'):+(n/1000).toFixed(n<100000?1:0)+'k';
+function calendar(list,rs){
+  if(!calM){calD=rs[0]?.date||todayStr();calM=calD.slice(0,7)}
+  const[y,m]=calM.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),len=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const box=el('section',null,'cal group'),head=el('div',null,'calhead'),week=el('div',null,'week'),days=el('div',null,'days');
+  const move=n=>{calM=new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7);calD=calM===todayStr().slice(0,7)?todayStr():calM+'-01';render();if(moving())$('list').querySelector('.cal .days').animate([{opacity:0,transform:'translateX('+n*40+'px)'},{opacity:1,transform:'none'}],{duration:220})};
+  const prev=btn('‹','',()=>move(-1)),next=btn('›','',()=>move(1));prev.setAttribute('aria-label',T('上個月'));next.setAttribute('aria-label',T('下個月'));
+  head.append(prev,el('b',dfmt(calM+'-01',{year:'numeric',month:'long'})+'・'+fmt(total(rs.filter(r=>mine(r)&&r.date.startsWith(calM))),'TWD')),next);
+  weekNames('narrow').forEach(d=>week.append(el('span',d)));
+  for(let i=0;i<first;i++)days.append(el('span'));
+  for(let i=1;i<=len;i++){
+    const d=calM+'-'+String(i).padStart(2,'0'),day=rs.filter(r=>r.date===d),spent=total(day.filter(mine));
+    const b=btn(null,[d===calD?'on':'',d===todayStr()?'today':'',day.length?'has':''].join(' '),()=>{calD=d;render()});
+    b.setAttribute('aria-label',d+' '+fmt(spent,'TWD'));b.append(el('span',i),el('small',spent?short(spent):' '));days.append(b);
+  }
+  box.append(head,week,days);list.append(box);
+  let tx=null,ty;
+  box.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  box.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(dy))move(dx<0?1:-1)},{passive:true});
+  const chosen=rs.filter(r=>r.date===calD),h=el('div',null,'day');h.append(el('span',dayName(calD)),el('span',money(chosen.filter(mine))));list.append(h);
+  if(chosen.length){const g=el('section',null,'group');chosen.forEach(r=>g.append(recRow(r,false)));list.append(g)}
+  list.append(btn(T('＋ 新增當日紀錄'),'newb',()=>{openSheet();$('date').value=calD}));
+}
+function stagger(){
+  if(!moving())return;
+  [...$('list').querySelectorAll('.cardwrap,.group,.day,.panel,.newb')].slice(0,8).forEach((n,i)=>n.animate([{opacity:0,transform:'translateY(46px) scale(.9)'},{opacity:1,transform:'none'}],{duration:480,delay:i*70,fill:'backwards',easing:'cubic-bezier(.2,.9,.3,1)'}));
+}
+let flying=false;
+const cover3d=turn=>'perspective(1600px) rotateY('+turn+'deg)';
+function lift(card){
+  const c=getComputedStyle(card),v=el('div',null,'flying');
+  for(const k of ['backgroundColor','backgroundImage','backgroundSize','backgroundPosition'])v.style[k]=c[k];
+  v.append(el('b',card.querySelector('.book b')?.textContent||''));return v;
+}
+const frame=r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+const full=()=>({left:'0px',top:'0px',width:innerWidth+'px',height:innerHeight+'px'});
+const done=a=>a.finished.catch(()=>{});
+async function openBook(card,id){
+  if(flying)return;
+  if(!moving()||!card?.isConnected)return goto(id);
+  flying=true;
+  const r=card.getBoundingClientRect(),v=lift(card);Object.assign(v.style,frame(r));document.body.append(v);card.style.visibility='hidden';
+  try{
+    await done(v.animate([frame(r),{...full(),borderRadius:'0px'}],{duration:330,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}));
+    v.querySelector('b').animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'});
+    shown.spent=shown.today=shown.total=0;
+    goto(id,false,true);
+    document.querySelectorAll('#hv .wk i').forEach((n,i)=>n.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:620,delay:260+i*65,fill:'backwards',easing:'cubic-bezier(.3,1.9,.5,1)'}));
+    await done(v.animate([{transform:cover3d(0),filter:'brightness(1)'},{transform:cover3d(-96),filter:'brightness(.55)'}],{duration:480,easing:'cubic-bezier(.55,0,.35,1)',fill:'forwards'}));
+  }finally{v.remove();card.style.visibility='';flying=false}
+}
+async function closeBook(){
+  const id=rootOf(cfg.book);
+  if(flying)return;
+  if(!moving())return goto('all',true);
+  flying=true;
+  const v=el('div',null,'flying');v.style.background=coverColor(id);v.style.borderRadius='0px';Object.assign(v.style,full());v.append(el('b',''));
+  const d=skin(id);if(d.cover==='photo'&&okPhoto(d.photo))v.style.background='url('+d.photo+') center/cover';
+  document.body.append(v);
+  try{
+    await done(v.animate([{transform:cover3d(-96),filter:'brightness(.55)'},{transform:cover3d(0),filter:'brightness(1)'}],{duration:380,easing:'cubic-bezier(.55,0,.35,1)',fill:'forwards'}));
+    goto('all',true,true);
+    const card=$('list').querySelector('.cardwrap[data-id="'+id+'"]');
+    if(card){
+      const look=lift(card);for(const k of ['backgroundColor','backgroundImage','backgroundSize','backgroundPosition'])v.style[k]=look.style[k];v.firstChild.textContent=look.textContent;
+      card.style.visibility='hidden';
+      await done(v.animate([{...full(),borderRadius:'0px'},{...frame(card.getBoundingClientRect()),borderRadius:'6px 18px 18px 6px'}],{duration:360,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}));
+      card.style.visibility='';
+    }
+  }finally{v.remove();flying=false}
+}
+function goto(id,back,quiet){
+  cfg.book=id;tab='all';range=null;picked=null;openCat=null;openWho=null;query='';calM=calD=null;fresh=true;render();scrollTo(0,0);saveCfg();
+  if(moving()&&!quiet){$('list').animate([{opacity:0,transform:'translateX('+(back?-70:70)+'px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.3,1)'});
+    if(id!=='all')document.querySelector('.cover').animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
+    stagger()}
+  if(quiet&&id!=='all')setTimeout(stagger,90);
+}
+$('back').onclick=closeBook;
+$('open').addEventListener('click',()=>{if(moving())$('open').animate([{boxShadow:'0 0 0 0 var(--acc)'},{boxShadow:'0 0 0 26px transparent'}],{duration:450})});
+$('bshare').onclick=()=>openShare(scopeId());
+let query='';
+const TABS=['all','due','stat','book'];
+function bookPage(list,id){
+  const row=(title,sub,fn,cls)=>{const b=btn(null,cls||'',fn),m=el('span',null,'grow');m.append(el('b',title));if(sub)m.append(el('span',sub,'sub'));b.append(m,el('em','›'));return b};
+  const group=(head,...rows)=>{if(head)list.append(el('h2',head,'page'));const g=el('section',null,'group rows');g.append(...rows);list.append(g)};
+  group(T('帳本'),...(id?[(()=>{const b=bookById(rootOf(id));return row(T('名稱與預算'),b.name+'・'+(b.budget?T('預算 {0}',fmt(b.budget,'TWD')):T('沒有設預算')),()=>openBookEdit(b))})()]:[]),row(T('分享／匯出'),T('圖片、PDF、CSV'),()=>openShare(id)));
+  if(!id)return;
+  const root=rootOf(id);
+  group(T('子帳本'),...subsOf(root).map(k=>row(k.name,T('{0} 筆紀錄',records.filter(r=>inBook(r,k.id)).length),()=>openMenu(k.name,[[T('重新命名'),()=>openBookEdit(k)],[T('刪除子帳本'),()=>askDeleteBook(k),'red']]))),row(T('＋ 新增子帳本'),T('例如旅程中的某幾天'),()=>openBookEdit(null,root)));
+  group(null,row(T('刪除這個帳本'),'',()=>askDeleteBook(bookById(root)),'red'));
+}
+
+let screen='';
+function render(){
+  if(!col||holding)return;
+  const list=$('list'),key=()=>[cfg.book,tab].join('|'),same=screen===key()&&moving();
+  const keys=()=>{const seen={};return[...list.children].map(n=>{let k=n.dataset.id!==undefined?'i'+n.dataset.id:n.classList.contains('newb')?'new':n.classList.contains('recs')?'recs':n.querySelector(':scope>[data-id]')?'g'+(n.querySelector(':scope>.dh')?.firstChild.textContent||n.previousElementSibling?.firstChild?.textContent||''):n.className+(n.firstChild?.textContent||'');seen[k]=(seen[k]||0)+1;return[k+'#'+seen[k],n]})};
+  const old=new Map(same?keys().map(([k,n])=>[k,n.getBoundingClientRect()]):[]);
+  const added=newIds;
+  paintScreen();screen=key();
+  if(moving()&&added.length)unfold(added);
+  if(!same||!old.size)return;
+  const ease='cubic-bezier(.3,1.15,.4,1)';
+  keys().forEach(([k,n])=>{
+    const a=old.get(k);
+    if(!a&&n.dataset.unfold)return;
+    if(!a)return n.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:380,delay:120,fill:'backwards',easing:ease});
+    const z=n.getBoundingClientRect(),dx=a.left-z.left,dy=a.top-z.top,card=n.matches('.cardwrap,.newb'),sx=card?a.width/z.width:1,sy=card?a.height/z.height:1;
+    if(Math.abs(dx)+Math.abs(dy)>1||Math.abs(sx-1)+Math.abs(sy-1)>.01)n.animate([{transformOrigin:'0 0',transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'},{transformOrigin:'0 0',transform:'none'}],{duration:460,easing:ease});
+  });
+}
+function unfold(ids){
+  const rows=ids.flatMap(i=>[...$('list').querySelectorAll('.swipe[data-id="'+i+'"]')]),ease='cubic-bezier(.25,.85,.25,1)';
+  const open=(n,extra={})=>{const h=n.offsetHeight;n.animate([{height:'0px',opacity:0,...extra},{height:h+'px',opacity:1}],{duration:520,fill:'backwards',easing:ease})};
+  const cards=new Set();
+  rows.forEach(n=>{
+    const card=n.closest('.daycard'),front=n.querySelector('.front');
+    // a brand new day unfolds as one card, otherwise only the new line makes room
+    if(card&&[...card.querySelectorAll('.swipe')].every(x=>ids.includes(x.dataset.id))){if(!cards.has(card)){cards.add(card);card.dataset.unfold=1;open(card,{marginTop:'0px',borderWidth:'0px'})}}
+    else open(n);
+    front.animate([{transform:'translateY(-14px)',opacity:0},{transform:'none',opacity:1}],{duration:460,delay:170,fill:'backwards',easing:ease});
+    front.animate([{backgroundColor:'color-mix(in srgb,var(--acc) 32%,var(--card))'},{backgroundColor:'color-mix(in srgb,var(--acc) 32%,var(--card))',offset:.35},{backgroundColor:getComputedStyle(front).backgroundColor}],{duration:1500});
+  });
+}
+function paintScreen(){
+  const id=scopeId(),rs=records.filter(r=>inBook(r,id)),t=todayStr(),m=t.slice(0,7),isBook=id!=='all'&&id!=='';
+  const due=rs.filter(open_),atHome=id==='all';
+  document.body.classList.toggle('home',atHome);
+  if(atHome){const mark=$('drawer').querySelector('.logo').cloneNode(true);$('htitle').replaceChildren(mark,'小本本')}else $('htitle').textContent=bookName(rootOf(id)).replace(/^\d{4}(?:[./-]\d{1,2}){0,2}\s*(?=\S)/,'');
+  $('menuBtn').hidden=!atHome;if(!atHome){const k=skin(rootOf(id));dress($('art'),coverColor(rootOf(id)),k.cover,k.photo)}root.style.setProperty('--head',atHome?'var(--al)':coverColor(rootOf(id)));
+  $('back').hidden=atHome;$('layoutBtn').hidden=!atHome;if(!atHome)delete $('list').dataset.layout;$('bshare').hidden=$('headBtn').hidden=atHome;
+  if(atHome)tab='all';
+  document.body.classList.toggle('booktab',tab==='book');
+  const spentList=rs.filter(r=>mine(r)&&(isBook||r.date.startsWith(m)));
+  {const top=rootOf(id),sc=$('scope'),cur=bookById(id);
+    sc.disabled=!top;sc.classList.toggle('pick',!!top);
+    if(!top)sc.textContent=isBook?'總支出':T('{0}支出',dfmt(m+'-01',{month:'long'}));
+    else sc.replaceChildren(el('span',subsOf(top).length?(id===top?T('全部'):cur.name)+' ▾':T('＋ 分子帳本')));}
+  count($('spent'),total(spentList));$('mtot').textContent=fmt(total(spentList),'TWD');
+  const b=bookById(id),has=!!b?.budget;$('budget').hidden=!has;
+  if(has){const left=b.budget-total(spentList);$('budget').querySelector('i').style.width=Math.min(100,100-left/b.budget*100)+'%';$('budget').querySelector('span').textContent=T(left>=0?'預算還剩 {0}（共 {1}）':'超出預算 {0}（共 {1}）',fmt(Math.abs(left),'TWD'),fmt(b.budget,'TWD'))}
+  if(!atHome)drawHead(rs,spentList,fresh);
+  count($('today'),total(rs.filter(r=>mine(r)&&r.date===t)));
+  const bal=net(due);
+  const owing=new Set(due.map(r=>r.who)).size;$('tDue').querySelector('.badge')?.remove();if(owing)$('tDue').append(el('i',owing,'badge'));$('total').textContent=fmt(Math.abs(bal),'TWD');$('total').previousElementSibling.textContent=T(bal<0?'待付款':'待收款');
+  [['tAll','all'],['tDue','due'],['tStat','stat'],['tBook','book']].forEach(([x,k])=>$(x).classList.toggle('on',tab===k));
+  $('ink').style.transform='translateX('+TABS.indexOf(tab)*100+'%)';
+
+  const list=$('list');list.replaceChildren();if(!atHome)list.classList.remove('solo');
+  if(tab==='book')bookPage(list,id);
+  else if(tab==='due'){
+    list.append(el('h2',T('未結清'),'page'));
+    const people={};due.forEach(r=>(people[r.who]??=[]).push(r));
+    const n=Object.keys(people).length;
+    Object.entries(people).forEach(([who,own])=>{
+      const g=el('section',null,'group'),open=openWho===who;
+      const head=btn(null,'person',()=>{openWho=open?null:who;render();if(!open&&moving())$('list').querySelector('[aria-expanded=true]')?.parentNode.animate([{opacity:.4,transform:'scale(.97)'},{opacity:1,transform:'none'}],{duration:250})});
+      head.setAttribute('aria-expanded',open);
+      const mid=el('div',null,'grow');mid.append(el('b',who),el('div',T('{0} 筆',own.length)+' '+(open?'▴':'▾'),'sub'));
+      head.append(el('div',[...who][0],'av'),mid,el('div',netText(net(own)),'amt'));g.append(head);
+      if(open){
+        own.forEach(r=>g.append(recRow(r,true)));
+        g.append(btn(T('分享 {0} 的明細',who),'all',()=>openShare(scopeId(),who)));
+        g.append(btn(T('全部結清'),'all',()=>ask(T('和 {0} 全部結清？',who),netText(net(own))+'・'+T('{0} 筆',own.length),T('確認結清'),false,()=>markPaid(own))));
+      }
+      list.append(g);
+    });
+    if(n>1)list.append(btn(T('匯出全部帳款'),'share',()=>openShare(scopeId(),null)));
+    if(!n){const e=el('div',null,'blank clear'),g=svg('svg',{viewBox:'0 0 64 64',role:'img','aria-label':T('帳都清了')});g.append(svg('circle',{cx:32,cy:32,r:28,pathLength:1}),svg('path',{d:'M20 33l9 9 16-18',pathLength:1}));e.append(g);list.append(e)}
+  }else if(atHome)home(list);
+  else{
+    if(tab==='stat')stats(list,rs,id);
+    else{
+      const v=el('div',null,'view');[['list','清單'],['cal','月曆']].forEach(([k,n])=>v.append(btn(T(n),(cfg.view||'list')===k?'on':'',()=>{cfg.view=k;fresh=true;saveCfg();render();if(moving())stagger()})));
+      if(cfg.view==='cal'){list.append(v);calendar(list,rs)}
+      else{
+        const bar=el('div',null,'find'),box=el('input'),out=el('div',null,'recs');
+        box.type='search';box.placeholder=T('搜尋');box.setAttribute('aria-label',T('搜尋紀錄'));box.value=query;box.enterKeyHint='search';
+        const fill=()=>{
+          out.replaceChildren();const q=query.trim().toLowerCase();
+          if(!q)return recordList(out,rs);
+          const hits=rs.filter(r=>[label(r),catName(catOf(r)),r.who,bookName(bookOf(r)),String(r.amt),r.date,dayName(r.date)].join(' ').toLowerCase().includes(q));
+          if(!hits.length)return out.append(el('div',T('找不到「{0}」',query.trim()),'empty'));
+          recordList(out,hits);
+        };
+        box.oninput=()=>{query=box.value;fill()};
+        bar.append(box,v);list.append(bar,out);fill();
+      }
+    }
+  }
+  $('open').classList.toggle('pulse',!atHome&&!rs.length);
+  fresh=false;newIds=[];
+}
+
+function setTab(t){
+  if(t===tab)return;
+  const dir=TABS.indexOf(t)>TABS.indexOf(tab)?1:-1;tab=t;fresh=true;render();scrollTo(0,0);
+  if(moving())$('list').animate([{opacity:0,transform:'translateX('+dir*60+'px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.3,1)'});
+  stagger();
+}
+$('tAll').onclick=()=>setTab('all');
+$('tDue').onclick=$('goDue').onclick=()=>setTab('due');
+$('tStat').onclick=()=>setTab('stat');
+$('tBook').onclick=()=>setTab('book');
+let sx=null,sy,onCover=false;
+$('main').addEventListener('touchstart',e=>{onCover=!!e.target.closest('.cover');sx=e.target.closest('input,.bars,.swipe,.cal')?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('main').addEventListener('touchend',e=>{
+  if(sx===null||scopeId()==='all')return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){
+    const root=rootOf(cfg.book),ids=root?[root,...subsOf(root).map(k=>k.id)]:[];
+    if(onCover&&ids.length>1){const d=dx<0?1:-1,next=ids[ids.indexOf(cfg.book)+d];if(next){pickSub(next);if(moving())document.querySelector('.cover').animate([{opacity:.3,transform:'translateX('+d*60+'px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})}return}const n=TABS[TABS.indexOf(tab)+(dx<0?1:-1)];if(n)setTab(n);else if(dx>0)goto('all',true)}
+},{passive:true});
+/* drag a sheet down by its top to close */
+document.addEventListener('touchstart',()=>{},{passive:true});
+addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>120),{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Tab')root.classList.add('kb')});
+addEventListener('pointerdown',()=>root.classList.remove('kb'),true);
+$('menu').addEventListener('close',unlift);
+$('menu').addEventListener('click',e=>{
+  const d=$('menu');if(!d.classList.contains('pop'))return;
+  if(Date.now()-popAt<350){e.stopPropagation();e.preventDefault();return}
+  const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){d.close();unlift()}
+},true);
+document.querySelectorAll('.sheet').forEach(d=>{
+  let y=null,dy=0;
+  d.addEventListener('touchstart',e=>{y=e.target.closest('.grab,.top')&&!e.target.closest('button')?e.touches[0].clientY:null;dy=0},{passive:true});
+  d.addEventListener('touchmove',e=>{if(y===null)return;dy=Math.max(0,e.touches[0].clientY-y);d.style.transform='translateY('+dy+'px)'},{passive:true});
+  d.addEventListener('touchend',()=>{if(y===null)return;y=null;if(dy>90)shut(d);else d.style.transform=''});
+  d.addEventListener('click',e=>{if(e.target===d&&e.clientY<d.getBoundingClientRect().top)shut(d)});
+  d.querySelector('[data-shut]')?.addEventListener('click',()=>shut(d));
+});
+
+/* built-in date picker, menu picker and number pad */
+function control(id,format,initial){
+  const n=$(id);let v=initial;
+  Object.defineProperty(n,'value',{get:()=>v,set:x=>{v=x==null?'':String(x);n.textContent=format(v)}});
+  n.textContent=format(v);
+}
+const dateText=d=>d?(d===todayStr()?T('今天')+' ':d===shift(todayStr(),-1)?T('昨天')+' ':'')+dfmt(d,{month:'short',day:'numeric'}):T('選日期');
+control('date',dateText,'');
+let calMonth,calValue,calDone;
+function drawCal(dir){
+  const [y,m]=calMonth.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),len=new Date(Date.UTC(y,m,0)).getUTCDate();
+  $('cmonth').textContent=dfmt(calMonth+'-01',{year:'numeric',month:'long'});
+  const cells=Array.from({length:first},()=>el('span'));
+  for(let i=1;i<=len;i++){const d=calMonth+'-'+String(i).padStart(2,'0'),b=btn(i,(d===calValue?'on ':'')+(d===todayStr()?'today':''),()=>chooseDate(d));b.setAttribute('aria-label',d);cells.push(b)}
+  $('days').replaceChildren(...cells);
+  if(dir&&moving())$('days').animate([{opacity:0,transform:'translateX('+dir*50+'px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+}
+const turn=n=>{const[y,m]=calMonth.split('-').map(Number);calMonth=new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7);drawCal(n)};
+function chooseDate(d){calDone(d);shut($('cal'))}
+function pickDate(title,value,done){calValue=value||todayStr();calMonth=calValue.slice(0,7);calDone=done;$('ctitle').textContent=title;drawCal();show($('cal'))}
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+$('tday').onclick=()=>chooseDate(todayStr());$('yday').onclick=()=>chooseDate(shift(todayStr(),-1));
+let cx=null;
+$('days').addEventListener('touchstart',e=>cx=e.touches[0].clientX,{passive:true});
+$('days').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-cx;if(cx!==null&&Math.abs(d)>50)turn(d<0?1:-1);cx=null},{passive:true});
+$('date').onclick=()=>pickDate(T('記帳日期'),$('date').value,d=>$('date').value=d);
+
+let intoOptions=[['','日常']];
+control('into',v=>T((intoOptions.find(o=>o[0]===v)||intoOptions[0])[1]),'');
+$('into').onclick=()=>openMenu(T('記在哪裡？'),intoOptions.map(([v,t])=>[(v===$('into').value?'✓ ':'')+T(t),()=>$('into').value=v]));
+
+control('bbudget',v=>+v>0?fmt(+v,'TWD'):T('不設定'),'');
+let budget='';
+const paintNum=()=>$('numView').textContent=fmt(+budget||0,'TWD');
+[['1'],['2'],['3'],['⌫'],['4'],['5'],['6'],['C'],['7'],['8'],['9'],['✓','go'],['0'],['00'],['000']].forEach(([k,c])=>{
+  $('npad').append(btn(k,c||'',()=>{
+    if(k==='✓'){$('bbudget').value=+budget||'';return shut($('num'))}
+    if(k==='⌫')budget=budget.slice(0,-1);else if(k==='C')budget='';else if((budget+k).length<=8&&!(k[0]==='0'&&!budget))budget+=k;
+    paintNum();
+  }));
+});
+$('bbudget').onclick=()=>{budget=$('bbudget').value;paintNum();show($('num'))};
+
+/* entry sheet: keypad, then details */
+const value=()=>expr.split('+').reduce((s,x)=>s+(+x||0),0);
+function paint(bump){
+  const v=value(),cur=editing?.cur==='USD'?'US$':'NT$',txt=cur+v.toLocaleString('en-US');
+  $('amtBtn').textContent=txt;const tail=el('span',txt.slice(-1));$('amtView').replaceChildren(txt.slice(0,-1),tail);
+  if(bump&&moving())tail.animate([{transform:'translateY(-45%) scale(1.5)',opacity:.2},{transform:'translateY(6%) scale(.95)',opacity:1,offset:.7},{transform:'none'}],{duration:260,easing:'ease-out'});$('amtView').classList.toggle('zero',!v);
+  $('sum').textContent=expr.includes('+')?expr.replace(/\+/g,' + '):'';
+}
+function press(k){
+  const parts=expr.split('+'),last=parts[parts.length-1];
+  if(k==='⌫')expr=expr.slice(0,-1);
+  else if(k==='C')expr='';
+  else if(k==='+'){if(last)expr+='+'}
+  else if(last.length+k.length<=8&&!(k.startsWith('0')&&!last))expr+=k;
+  paint(k!=='⌫');
+}
+function goStep(n){
+  if(n===2&&!(value()>0)){if(moving())$('amtView').animate([{transform:'translateX(-12px)'},{transform:'translateX(12px)'},{transform:'translateX(-8px)'},{transform:'none'}],{duration:280});return}
+  step=n;$('step1').classList.toggle('off',n!==1);$('step2').classList.toggle('off',n!==2);
+  document.activeElement?.blur?.();
+}
+[['1'],['2'],['3'],['⌫'],['4'],['5'],['6'],['+'],['7'],['8'],['9'],['→','go'],['C'],['0'],['00']].forEach(([k,c])=>{
+  const b=btn(k,c||'',()=>k==='→'?goStep(2):press(k));
+  b.setAttribute('aria-label',T({'⌫':'刪除一位','+':'加',C:'清除','→':'下一步'}[k]||k));$('pad').append(b);
+});
+$('amtBtn').onclick=()=>goStep(1);
+addEventListener('keydown',e=>{
+  if(!$('sheet').open||step!==1||$('ask').open)return;
+  if(/^\d$/.test(e.key)||e.key==='+')press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter'){e.preventDefault();goStep(2)}
+});
+function setKind(k){
+  kind=k;const i=['me','owe','treat','iou'].indexOf(k);
+  $('kinds').querySelector('i').style.transform='translateX('+i*100+'%)';
+  [$('kMe'),$('kOwe'),$('kTreat'),$('kIou')].forEach((b,j)=>b.classList.toggle('on',i===j));
+  $('extra').classList.toggle('off',k==='me');
+  $('meBox').style.visibility=editing||k==='iou'?'hidden':'';
+  $('who').placeholder=T(k==='iou'?'付款人':editing?'對象':'對象（多人以逗號分隔）');
+}
+{const box=document.querySelector('.steps'),fit=()=>{const n=box.querySelector('.step:not(.off)');if(n&&n.offsetHeight)box.style.height=n.offsetHeight+'px'};
+const ro=new ResizeObserver(fit),mo=new MutationObserver(fit);box.querySelectorAll('.step').forEach(n=>{ro.observe(n);mo.observe(n,{attributes:true,attributeFilter:['class']})})}
+$('kMe').onclick=()=>setKind('me');$('kOwe').onclick=()=>setKind('owe');$('kTreat').onclick=()=>setKind('treat');$('kIou').onclick=()=>setKind('iou');
+/* keep the keyboard where it is while picking */
+['kinds','cats','notes','chips'].forEach(i=>$(i).addEventListener('mousedown',e=>e.preventDefault()));
+function setCat(c){
+  const keys=activeKeys();if(!allKeys().includes(c))c=keys[0];if(!keys.includes(c))keys.unshift(c);
+  cat=c;$('cats').classList.toggle('few',keys.length<=6);$('cats').replaceChildren(...keys.map(n=>{const b=btn(null,n===c?'on':'',()=>setCat(n));b.style.setProperty('--k',color(n));b.setAttribute('aria-pressed',n===c);b.append(icon(n),el('span',catName(n)));return b}));
+  drawNotes();
+}
+/* quick notes: the user's own list per category, then what they type often */
+const DEFAULT_WORDS={'餐飲':['早餐','午餐','晚餐','宵夜'],'飲料':['手搖飲','咖啡','超商'],'交通':['捷運','公車','計程車','高鐵'],'購物':['日用品','衣服','伴手禮'],'娛樂':['電影','唱歌','門票']};
+const wordsOf=k=>{const w=cfg.words?.[k];return Array.isArray(w)?w.filter(x=>typeof x==='string'):(DEFAULT_WORDS[k]||[]).map(x=>T(x))};
+function drawNotes(){
+  const mineW=wordsOf(cat),used={};records.forEach(r=>{if(r.what&&catOf(r)===cat&&!mineW.includes(r.what))used[r.what]=(used[r.what]||0)+1});
+  const all=[...mineW,...Object.keys(used).filter(w=>used[w]>1).sort((a,b)=>used[b]-used[a]).slice(0,4)];
+  $('notes').replaceChildren(...all.map(w=>{const b=btn(w,$('what').value===w?'on':'',()=>{$('what').value=$('what').value===w?'':w;[...$('notes').children].forEach(x=>x.classList.toggle('on',x.textContent===$('what').value))});return b}));
+}
+$('what').addEventListener('input',()=>[...$('notes').children].forEach(x=>x.classList.toggle('on',x.textContent===$('what').value)));
+let wordCat='';
+function drawWords(){
+  const keys=activeKeys();if(!keys.includes(wordCat))wordCat=keys[0];
+  $('wcats').replaceChildren(...keys.map(k=>{const b=btn(catName(k),k===wordCat?'on':'',()=>{wordCat=k;drawWords()});b.setAttribute('aria-pressed',k===wordCat);return b}));
+  const list=wordsOf(wordCat);
+  $('wlist').replaceChildren(...list.map(w=>{const b=btn(null,'',()=>setWords(list.filter(x=>x!==w)));b.append(el('span',w),el('em','✕'));b.setAttribute('aria-label',T('移除 {0}',w));return b}));
+}
+function setWords(list){cfg.words={...cfg.words,[wordCat]:list};saveCfg();drawWords()}
+function addWord(){
+  const w=$('wnew').value.trim(),list=wordsOf(wordCat);
+  if(!w)return;$('wnew').value='';
+  if(!list.includes(w))setWords([...list,w].slice(-12));
+  if(moving())$('wlist').lastElementChild?.animate([{scale:.5,opacity:0},{scale:1,opacity:1}],{duration:260,easing:'cubic-bezier(.3,1.7,.5,1)'});
+}
+function fillWho(){
+  $('chips').replaceChildren(...[...new Set([...records].sort((a,b)=>b.at-a.at).map(r=>r.who).filter(Boolean))].slice(0,10).map(p=>
+    btn(p,'',()=>{if(editing){$('who').value=p;return}const l=names();if(!l.includes(p))l.push(p);$('who').value=l.join('、')})));
+}
+const fillInto=v=>{const root=rootOf(v);intoOptions=root?[[root,'不分子帳本'],...subsOf(root).map(k=>[k.id,k.name])]:[['','日常']];$('into').value=v;$('into').style.visibility=intoOptions.length>1?'':'hidden'};
+const defaultBook=()=>scopeId()==='all'?'':scopeId();
+function reset(){expr='';$('what').value=$('who').value='';$('me').checked=false;$('date').value=todayStr();setKind('me');drawNotes()}
+function openSheet(r){
+  if(r){editing=r;expr=String(r.cur==='USD'?r.amt/100:r.amt);$('what').value=r.what||'';$('who').value=r.who||'';$('date').value=r.date}
+  else{if(editing){editing=null;reset()}if(!expr)$('date').value=todayStr()}
+  fillInto(r?bookOf(r):defaultBook());fillWho();setCat(r?catOf(r):cat);setKind(r?r.kind:kind);
+  $('stitle').textContent=T(editing?'編輯紀錄':'新增紀錄');$('add').textContent=T(editing?'儲存變更':'儲存');$('del').hidden=!editing;
+  $('err').textContent='';step=editing?2:1;$('step1').classList.toggle('off',step!==1);$('step2').classList.toggle('off',step!==2);paint();show($('sheet'));
+}
+const qkey=q=>[q.cat,q.amt,q.what||''].join('|');
+function quickList(){
+  const saved=cfg.quick||[],have=new Set(saved.map(qkey)),count={};
+  records.filter(r=>r.kind==='me'&&r.cur!=='USD').forEach(r=>{const k=qkey({...r,cat:catOf(r)});(count[k]??={n:0,q:{cat:catOf(r),amt:r.amt,what:r.what||''}}).n++});
+  return[saved,Object.entries(count).filter(([k,v])=>v.n>1&&!have.has(k)).sort((a,b)=>b[1].n-a[1].n).slice(0,4).map(x=>x[1].q)];
+}
+async function quickAdd(q){
+  const id=uid(''),book=defaultBook();newIds=[id];holding=true;shut($('fav'));
+  try{
+    await col.doc(id).set({who:'',amt:q.amt,cur:'TWD',what:q.what,date:todayStr(),cat:q.cat,book,kind:'me',paid:false,at:Date.now()});
+    celebrate(q.amt);toast('',()=>col.doc(id).delete().catch(fail));
+  }catch(e){holding=false;render();fail()}
+}
+function drawFav(){
+  const[saved,often]=quickList(),line=(q,isSaved)=>{
+    const row=el('div',null,'row'),b=btn(null,'line',()=>quickAdd(q));b.append(icon(q.cat),el('span',q.what||catName(q.cat),'grow'),el('span',fmt(q.amt,'TWD'),'amt'));row.append(b);
+    const x=btn(isSaved?'✕':'☆','edit',()=>{cfg.quick=isSaved?saved.filter(s=>qkey(s)!==qkey(q)):[...saved,q];saveCfg();drawFav()});x.setAttribute('aria-label',T(isSaved?'移除':'固定'));row.append(x);return row;
+  };
+  $('flist').replaceChildren(...saved.map(q=>line(q,true)),...(often.length?[el('span',T('最近常記'),'label'),...often.map(q=>line(q,false))]:[]));
+  $('fhint').textContent=saved.length||often.length?'':T('長按紀錄即可加入');
+}
+function openFav(){drawFav();show($('fav'))}
+let favT,favHeld=false;
+$('open').addEventListener('pointerdown',()=>{favHeld=false;favT=setTimeout(()=>{favHeld=true;openFav()},450)});
+['pointerup','pointerleave','pointercancel'].forEach(e=>$('open').addEventListener(e,()=>clearTimeout(favT)));
+$('open').addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(favT);if(!$('fav').open){favHeld=true;openFav()}});
+$('open').style.cssText='user-select:none;-webkit-user-select:none;-webkit-touch-callout:none';
+$('open').onclick=()=>{if(favHeld){favHeld=false;return}openSheet()};
+function celebrate(sum){setTimeout(()=>{burst(sum);setTimeout(()=>{holding=false;fresh=moving();render()},moving()?900:0)},moving()?230:0)}
+$('close').onclick=()=>shut($('sheet'));
+$('del').onclick=()=>askDelete(editing,()=>shut($('sheet')));
+$('add').onclick=async()=>{
+  const err=t=>$('err').textContent=t&&T(t),k=kind,me=k==='me',people=[...new Set(names())];
+  const cur=editing?editing.cur:'TWD',sum=Math.round(value()*(cur==='USD'?100:1));
+  if(!(sum>0))return err('請輸入金額');
+  if(!me&&!people.length)return err(k==='iou'?'請輸入付款人':'請輸入對象');
+  if(k==='iou'&&people.length>1)return err('「借入」每次僅能填一位');
+  if(editing&&!me&&people.length>1)return err('編輯時每筆僅能填一位');
+  const what=$('what').value.trim(),date=$('date').value||todayStr(),book=$('into').value;
+  $('add').disabled=true;err('');
+  if(editing){
+    try{
+      await col.doc(editing.id).update({amt:sum,kind:k,cat,who:me?'':people[0],what,date,book,paid:(k==='owe'||k==='iou')&&editing.kind===k?editing.paid:false});
+      shut($('sheet'));setTimeout(()=>burst('改好了'),230);
+    }catch(e){err('儲存失敗，請再試一次')}
+  }else{
+    const list=me?['']:$('me').checked&&k!=='iou'?[...people,'']:people,n=list.length,base=Math.floor(sum/n),extra=sum-base*n,now=Date.now(),ids=list.map(()=>uid(''));
+    let done=0;newIds=ids;holding=true;
+    try{
+      for(;done<n;done++)await col.doc(ids[done]).set({who:list[done],amt:base+(done<extra?1:0),cur,what,date,cat,book,kind:list[done]?k:'me',paid:false,at:now});
+      reset();shut($('sheet'));
+      celebrate(sum);
+      const info=(n>1?T('，每人約 {0}',fmt(base,cur)):'')+(inBook({book},scopeId())?'':T('（記在「{0}」）',bookName(book)));
+      if(info)toast(T('已新增')+info,async()=>{try{for(const i of ids)await col.doc(i).delete()}catch(e){fail()}});else $('toast').hidden=true;
+    }catch(e){
+      holding=false;render();
+      if(done){reset();shut($('sheet'));toast(T('只存了 {0} / {1} 筆，請檢查紀錄再補',done,n))}
+      else err('儲存失敗，請再試一次');
+    }
+  }
+  $('add').disabled=false;
+};
+
+/* books */
+const saveCfg=()=>{const{last,...c}=cfg;return col.doc('S-settings').set({type:'settings',...c}).catch(fail)};
+let daily=false;
+function openBookEdit(b,under,isDaily){
+  editBook=b||null;daily=!!isDaily;
+  const sub=!!(under||b&&parentOf(b));
+  $('btitle').textContent=sub?(b?T('修改子帳本'):T('在「{0}」新增子帳本',bookName(under))):T(b?'編輯帳本':'新增帳本');$('bsave').textContent=T(b?'儲存':'建立');$('bdel').hidden=!b;
+  $('bname').value=b?.name||'';$('bbudget').value=b?.budget||'';
+    const current=b?parentOf(b):under||'';
+  fillSelect($('bparent'),[[current,'']],current);$('bbudget').hidden=$('bbudget').previousElementSibling.hidden=sub;
+  $('bname').placeholder=T(sub?'例如：花蓮三天、跨年':'例如：寒假台灣');
+  const loose=records.filter(r=>!bookOf(r)).length;
+  $('moveBox').hidden=!!b||sub||!loose;$('bmove').checked=false;$('moveText').textContent=T('把「日常」的 {0} 筆紀錄搬進來',loose);
+  const top=books.filter(x=>!parentOf(x)).length;
+  look=daily?{color:coverColor(''),cover:skin('').cover||'plain',photo:skin('').photo}:b?{color:coverColor(b.id),cover:b.cover||'plain',photo:b.photo}:{color:COVERS[top%COVERS.length],cover:'plain'};
+  $('look2').hidden=sub;$('bname').hidden=$('bname').previousElementSibling.hidden=daily;
+  if(daily){$('btitle').textContent=T('日常的封面');$('bsave').textContent=T('儲存');$('bbudget').hidden=$('bbudget').previousElementSibling.hidden=true;$('moveBox').hidden=true}
+  if(!sub)drawLook();
+  $('berr').textContent='';show($('bookEdit'));
+}
+$('bsave').onclick=async()=>{
+  if(daily){cfg.daily={...look};await saveCfg();shut($('bookEdit'));return render()}
+  const name=$('bname').value.trim();
+  if(!name)return $('berr').textContent=T('請輸入帳本名稱');
+  const b=editBook,id=b?b.id:uid('L-'),move=!b&&$('bmove').checked?records.filter(r=>!bookOf(r)):[];
+  $('bsave').disabled=true;
+  try{
+    await col.doc(id).set({type:'book',name,parent:$('bparent').value,budget:Math.max(0,Math.round(+$('bbudget').value||0)),at:b?b.at:Date.now(),...($('look2').hidden?{}:{color:look.color,cover:look.cover,...(look.cover==='photo'?{photo:look.photo}:{})})});
+    for(const r of move)await col.doc(r.id).update({book:id});
+    shut($('bookEdit'));
+    if(!b&&$('bparent').value){pickSub(id)}else if(!b)goto(id);else render();setTimeout(()=>burst(b?'改好了':'開好了'),230);
+  }catch(e){$('berr').textContent=T('儲存失敗，請再試一次')}
+  $('bsave').disabled=false;
+};
+$('toast').onclick=()=>$('toast').hidden=true;
+['err','berr','shmsg','ohint','serr'].forEach(i=>$(i).onclick=()=>$(i).textContent='');
+$('bdel').onclick=()=>askDeleteBook(editBook);
+function askDeleteBook(b){
+  const to=parentOf(b),subs=subsOf(b.id),ids=[b.id,...subs.map(k=>k.id)];
+  ask(T('刪除「{0}」？',b.name),to?T('裡面的紀錄會留在「{0}」。',bookName(to)):T(subs.length?'子帳本會一起刪掉，紀錄不會刪掉，會移到「日常」。':'紀錄不會刪掉，會移到「日常」。'),T('刪除'),true,async()=>{
+    const here=ids.includes(cfg.book);
+    // keep everyone else's colour from shifting once this one is gone
+    for(const x of books.filter(x=>!parentOf(x)&&!x.color&&x.id!==b.id)){const{id,...data}=x;col.doc(id).set({...data,color:autoColor(id)}).catch(fail)}
+    // deleting the book you are inside: go home first so you see it leave
+    if(here&&!to){shut($('bookEdit'));goto('all',true);if(moving())await new Promise(r=>setTimeout(r,450))}
+    crossOut(b.id);
+    try{
+      for(const r of records.filter(r=>ids.includes(r.book)))await col.doc(r.id).update({book:to});
+      for(const i of ids)await col.doc(i).delete();
+      shut($('bookEdit'));
+      if(here&&to){cfg.book=to;fresh=true}render();
+    }catch(e){holding=false;render();fail()}
+  });
+}
+
+/* analysis */
+function stats(box,scoped,id){
+  const t=todayStr(),month=t.slice(0,7),prevEnd=shift(month+'-01',-1),tw=scoped.filter(r=>r.cur!=='USD');
+  const rg0=range||(id!=='all'&&id!==''?'all':'month');
+  const again=()=>{fresh=true;picked=null;render()};
+  let a,b;
+  if(rg0==='month'){a=month+'-01';b=t}
+  else if(rg0==='last'){a=prevEnd.slice(0,7)+'-01';b=prevEnd}
+  else if(rg0==='all'){const ds=tw.map(r=>r.date).sort();a=ds[0]||t;b=ds[ds.length-1]||t}
+  else{a=from;b=to}
+  const f=el('div',null,'filters');
+  [['month','本月'],['last','上月'],['all','全部'],['custom','自訂期間']].forEach(([k,n])=>f.append(btn(T(n),rg0===k?'on':'',()=>{range=k;again()})));
+  box.append(f);
+  if(rg0==='custom'){
+    const rg=el('div',null,'range');
+    [['from',from,'開始'],['to',to,'結束']].forEach(([k,v,n])=>{const i=btn(T(n)+' '+(+v.slice(5,7))+'/'+(+v.slice(8)),'field',()=>pickDate(T(n),v,d=>{k==='from'?from=d:to=d;again()}));i.id=k;rg.append(i)});
+    box.append(rg);
+  }
+  if(a>b){box.append(el('div',T('開始日期要比結束日期早'),'empty'));return}
+  const my=tw.filter(r=>mine(r)&&r.date>=a&&r.date<=b),sum=total(my);
+  const days=Math.round((Date.parse(b)-Date.parse(a))/864e5)+1;
+  if(!sum){box.append(el('div',T('此期間尚無支出'),'empty'));return}
+
+  const pie=el('section',null,'panel');pie.append(el('h2',T('花在哪裡')));
+  const byCat=allKeys().map(n=>({n,v:total(my.filter(r=>catOf(r)===n))})).filter(x=>x.v);
+  const ring=svg('svg',{viewBox:'0 0 120 120',class:'donut',role:'img','aria-label':T('花費分類圓餅圖，數字列在下方')});
+  let acc=0;
+  byCat.forEach(x=>{
+    const p=x.v/sum*100,len=Math.max(p-(byCat.length>1?.7:0),.3);
+    const arc=svg('circle',{cx:60,cy:60,r:48,fill:'none','stroke-width':18,pathLength:100,'stroke-dashoffset':-acc,transform:'rotate(-90 60 60)'});
+    arc.style.stroke=color(x.n);arc.style.strokeDasharray=len+' '+(100-len);
+    if(fresh&&moving()){arc.style.strokeDasharray='0 100';requestAnimationFrame(()=>requestAnimationFrame(()=>arc.style.strokeDasharray=len+' '+(100-len)))}
+    ring.append(arc);acc+=p;
+  });
+  const word=(y,cls,txt)=>{const e=svg('text',{x:60,y,'text-anchor':'middle',class:cls});e.textContent=txt;ring.append(e)};
+  word(59,'',fmt(sum,'TWD'));word(72,'s',T('平均每天 {0}',fmt(Math.round(sum/days),'TWD')));
+  pie.append(ring);
+  const legend=(lead,name,v)=>{
+    const row=el('div',null,'leg'),mid=el('div',null,'grow'),head=el('div'),tr=el('div',null,'track'),i=el('i');
+    head.append(el('span',name+' '),el('span',Math.round(v/sum*100)+'%','sub'));
+    grow(i,'width',v/sum*100+'%');tr.append(i);mid.append(head,tr);
+    if(lead)row.append(lead);row.append(mid,el('span',fmt(v,'TWD'),'amt'));return row;
+  };
+  byCat.sort((x,y)=>y.v-x.v).forEach(x=>{
+    const row=btn(null,'',()=>{openCat=openCat===x.n?null:x.n;render();if(moving())$('list').querySelector('.drill')?.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:240})});
+    const inner=legend(icon(x.n),catName(x.n),x.v);row.className='leg';row.append(...inner.childNodes);row.setAttribute('aria-expanded',openCat===x.n);
+    row.querySelector('.track').style.setProperty('--k',color(x.n));pie.append(row);
+    if(openCat===x.n){const d=el('div',null,'drill');my.filter(r=>catOf(r)===x.n).forEach(r=>d.append(recRow(r,false)));pie.append(d)}
+  });
+  box.append(pie);
+  if(fresh&&moving())ring.animate([{opacity:0,transform:'rotate(-200deg) scale(.4)'},{opacity:1,transform:'none'}],{duration:800,easing:'cubic-bezier(.2,1.2,.4,1)'});
+
+  const kids=books.filter(k=>parentOf(k)===id);
+  if(kids.length){
+    const p=el('section',null,'panel');p.append(el('h2',T('各子帳本')));
+    [...kids.map(k=>[k.name,total(my.filter(r=>bookOf(r)===k.id))]),[T('未分子帳本'),total(my.filter(r=>bookOf(r)===id))]].forEach(([n,v])=>{const row=legend(null,n,v);row.querySelector('.track').style.setProperty('--k','var(--acc)');p.append(row)});
+    box.append(p);
+  }
+
+  const monthly=days>62,keys=[];
+  for(let d=a;d<=b;d=shift(d,1)){const k=monthly?d.slice(0,7):d;if(keys[keys.length-1]!==k)keys.push(k)}
+  const vals=keys.map(k=>total(my.filter(r=>r.date.startsWith(k)))),max=Math.max(...vals);
+  const bar=el('section',null,'panel');bar.append(el('h2',T(monthly?'每月花費':'每天花費')));
+  const info=el('div',null,'sub'),bars=el('div',null,'bars');
+  const sel=i=>{picked=keys[i];info.textContent=keys[i]+'：'+fmt(vals[i],'TWD');[...bars.children].forEach((e,j)=>e.classList.toggle('on',i===j))};
+  keys.forEach((k,i)=>{const h=btn(null,'',()=>sel(i)),m=el('i');grow(m,'height',(vals[i]?Math.max(vals[i]/max*100,2):0)+'%');h.title=k+' '+fmt(vals[i],'TWD');h.setAttribute('aria-label',h.title);h.append(m);bars.append(h)});
+  const axis=el('div',null,'axis sub');axis.append(el('span',keys[0].slice(monthly?0:5)),el('span',keys[keys.length-1].slice(monthly?0:5)));
+  bar.append(el('div',T('最高 {0}',fmt(max,'TWD')),'sub'),bars,axis,info);
+  box.append(bar);
+  sel(keys.includes(picked)?keys.indexOf(picked):vals.lastIndexOf(max));
+}
+
+const LAYOUTS=[['book','書本'],['deck','翻閱'],['stack','卡堆'],['shelf','書架'],['wide','橫幅'],['list','清單']];
+function tilt(){
+  const l=$('list');if(l.dataset.layout!=='deck')return;
+  const mid=l.getBoundingClientRect().left+l.clientWidth/2;
+  l.querySelectorAll('.cardwrap,.newb').forEach(n=>{
+    const r=n.getBoundingClientRect(),d=Math.max(-1,Math.min(1,(r.left+r.width/2-mid)/l.clientWidth));
+    n.style.transform=moving()?'perspective(900px) rotateY('+(-d*32)+'deg) scale('+(1-Math.abs(d)*.14)+')':'';
+  });
+}
+$('list').addEventListener('scroll',tilt,{passive:true});
+$('layoutBtn').onclick=()=>{
+  const now=cfg.layout||'book';
+  $('layoutList').replaceChildren(...LAYOUTS.map(([k,n])=>{
+    const b=btn(null,k===now?'on':'',()=>{shut($('layouts'));cfg.layout=k;saveCfg();setTimeout(render,240)}),art=el('span',null,'art '+k);
+    for(let i=0;i<({book:4,deck:3,stack:4,shelf:5,wide:3,list:4})[k];i++)art.append(el('i'));
+    b.append(art,el('span',T(n)));b.setAttribute('aria-pressed',k===now);return b}));
+  show($('layouts'));
+};
+
+/* settings */
+const ACCENTS={indigo:'#2b3a8c',green:'#1d6b50',rose:'#a8375f',brown:'#7a5230',black:'#23252d'};
+const ACCENT_NAMES={indigo:'靛藍',green:'墨綠',rose:'莓紅',brown:'咖啡',black:'黑白'};
+function applyCfg(){
+  cfg.mode==='auto'?delete root.dataset.mode:root.dataset.mode=cfg.mode;
+  root.dataset.accent=cfg.accent;root.classList.toggle('still',!cfg.motion);
+}
+function drawSettings(){
+  const opts=(box,list,key)=>$(box).replaceChildren(...list.map(([v,n])=>{const b=btn(n,cfg[key]===v?'on':'',()=>{cfg[key]=v;applyCfg();drawSettings();saveCfg()});b.setAttribute('aria-pressed',cfg[key]===v);return b}));
+  opts('oMode',[['auto',T('跟隨系統')],['light',T('淺色')],['dark',T('深色')]],'mode');
+  opts('oMotion',[[true,T('開')],[false,T('關')]],'motion');
+  $('oAccent').replaceChildren(...Object.entries(ACCENTS).map(([k,v])=>{const b=btn(null,'sw'+(cfg.accent===k?' on':''),()=>{cfg.accent=k;applyCfg();drawSettings();saveCfg()});b.style.setProperty('--k',v);b.setAttribute('aria-label',T(ACCENT_NAMES[k]));b.setAttribute('aria-pressed',cfg.accent===k);return b}));
+}
+let catKey,catIcon;
+const catsChanged=()=>{saveCfg();drawCats();setCat(cat);render()};
+function drawCats(){
+  const row=k=>{
+    const own=custom(k),on=activeKeys().includes(k),r=el('div',null,'catrow'+(on?'':' off'));
+    const name=btn(null,'name',()=>own&&editCat(k));name.append(icon(k),el('span',catName(k)));r.append(name);
+    if(k==='其他')r.append(el('span',T('固定'),'sub'));
+    else if(own)r.append(btn(T('編輯'),'act',()=>editCat(k)));
+    else r.append(btn(T(on?'移除':'還原'),'act',()=>{cfg.on=on?builtOn().filter(x=>x!==k):[...builtOn(),k];catsChanged()}));
+    return r;
+  };
+  const on=activeKeys(),off=allKeys().filter(k=>!on.includes(k));
+  $('clist').replaceChildren(el('span',T('使用中'),'label'),...on.map(row),...(off.length?[el('span',T('未使用'),'label'),...off.map(row)]:[]),btn(T('＋ 新增分類'),'share',()=>editCat(null)));
+}
+function editCat(k){
+  catKey=k;const own=k&&custom(k);catIcon=own?own.i:8;
+  $('cetitle').textContent=T(own?'修改分類':'新增分類');$('cname').value=own?own.n:'';$('cdel').hidden=!own;
+  drawIcons();show($('catEdit'));
+}
+function drawIcons(){
+  $('igrid').replaceChildren(...ICONS.map((d,i)=>{const b=btn(null,i===catIcon?'on':'',()=>{catIcon=i;drawIcons()}),g=svg('svg',{viewBox:'0 0 24 24',class:'i'});g.append(svg('path',{d}));b.setAttribute('aria-label',T('圖示 {0}',i+1));b.append(g);return b}));
+}
+$('catBtn').onclick=()=>{drawCats();fromMenu('cats2')};
+$('csave').onclick=()=>{
+  const n=$('cname').value.trim();if(!n)return $('cname').focus();
+  const list=mineCats();
+  cfg.mine=catKey?list.map(c=>c.id===catKey?{...c,n,i:catIcon}:c):[...list,{id:uid('c-'),n,i:catIcon,c:list.length%8}];
+  shut($('catEdit'));catsChanged();
+};
+$('cdel').onclick=()=>{
+  const k=catKey,n=records.filter(r=>r.cat===k).length;
+  ask(T('刪除「{0}」？',catName(k)),n?T('{0} 筆紀錄將改列「其他」。',n):T('目前沒有紀錄使用此分類。'),T('刪除'),true,()=>{cfg.mine=mineCats().filter(c=>c.id!==k);shut($('catEdit'));catsChanged()});
+};
+
+/* side menu */
+function fromMenu(id){$('drawer').close();show($(id))}
+$('menuBtn').onclick=()=>{if(col)$('drawer').showModal()};
+$('drawer').addEventListener('click',e=>{if(e.target===$('drawer')&&e.clientX>$('drawer').getBoundingClientRect().right)$('drawer').close()});
+let dx0=null;
+$('drawer').addEventListener('touchstart',e=>dx0=e.touches[0].clientX,{passive:true});
+$('drawer').addEventListener('touchend',e=>{if(dx0!==null&&dx0-e.changedTouches[0].clientX>60)$('drawer').close();dx0=null},{passive:true});
+$('wordBtn').onclick=()=>{wordCat=cat;drawWords();fromMenu('words')};
+$('wform').onsubmit=e=>{e.preventDefault();addWord()};
+$('lookBtn').onclick=()=>{drawSettings();fromMenu('look')};
+$('dataBtn').onclick=()=>{$('serr').textContent='';fromMenu('data')};
+$('tipBtn').onclick=()=>fromMenu('tips');
+function drawLangs(){
+  $('langList').replaceChildren(...LANGS.map(([k,flag,n])=>{const b=btn(null,k===lang?'on':'',()=>{lang=k;try{localStorage.setItem('xbb-lang',k)}catch(e){}applyLang();refreshText();drawLangs();shut($('langs'))});b.append(el('i',flag),el('span',n));b.setAttribute('aria-pressed',k===lang);b.lang=k;return b}));
+}
+function refreshText(){for(const i of ['date','into','bbudget'])$(i).value=$(i).value;setCat(cat);setKind(kind);screen='';render()}
+$('langBtn').onclick=()=>{drawLangs();fromMenu('langs')};
+collect();applyLang();
+/* arrive: the app keeps moving in the same direction as the dive */
+const phone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen_.width,screen_.height)<600,screen_=window.screen;
+let entered=false;
+function enter(){
+  if(entered)return;entered=true;$('splash').remove();
+  if(moving())for(const n of [$('main'),document.querySelector('nav[aria-label]'),$('open')])n.animate([{opacity:0,scale:.9},{opacity:1,scale:1}],{duration:420,easing:'cubic-bezier(.2,.8,.25,1)'});
+  if(!phone())$('device').showModal();
+}
+setTimeout(enter,2760);$('splash').onclick=enter;$('devok').onclick=()=>$('device').close();
+
+function csvBlob(rs){
+  const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const rows=[['日期','帳本','類型','分類','對象','金額','幣別','備註','已結清'].map(x=>T(x)),...rs.map(r=>[r.date,bookName(bookOf(r)),T({me:'個人',owe:'代付',treat:'招待',iou:'借入'}[r.kind]),catName(catOf(r)),r.who,r.cur==='USD'?r.amt/100:r.amt,r.cur,r.what,r.kind==='owe'||r.kind==='iou'?T(r.paid?'是':'否'):''])];
+  return new Blob(['\ufeff'+rows.map(x=>x.map(q).join(',')).join('\n')],{type:'text/csv'});
+}
+$('bak').onclick=async()=>{
+  if(!downloads)return $('serr').textContent=T('這個畫面不能存檔');
+  const{last,book,...set}=cfg,docs=[...books,...records,{id:'S-settings',type:'settings',...set}];
+  try{await downloads.save({filename:'小本本備份-'+todayStr()+'.json',data:new Blob([JSON.stringify({app:'ledger',v:1,docs})],{type:'application/json'})});$('serr').textContent=T('備份好了')}
+  catch(e){$('serr').textContent=T('儲存失敗，請再試一次')}
+};
+const okDoc=d=>d&&typeof d.id==='string'&&/^[\w-]{1,80}$/.test(d.id)&&(d.type==='settings'?d.id==='S-settings':d.type==='book'?typeof d.name==='string':!d.type&&Number.isFinite(d.amt)&&/^\d{4}-\d\d-\d\d$/.test(d.date));
+$('restore').onclick=()=>$('bfile').click();
+$('bfile').onchange=async()=>{
+  const f=$('bfile').files[0];$('bfile').value='';if(!f)return;
+  let docs;
+  try{const j=JSON.parse(await f.text());if(j.app!=='ledger')throw 0;docs=j.docs.filter(okDoc)}
+  catch(e){return $('serr').textContent=T('這個檔案不是記帳小本本的備份')}
+  const n=docs.filter(d=>!d.type).length,b=docs.filter(d=>d.type==='book').length;
+  ask(T('匯入備份？'),T('{0} 筆紀錄、{1} 個帳本。現在的資料會保留。',n,b),T('匯入'),false,async()=>{
+    try{for(const{id,...data}of docs)await col.doc(id).set(data);$('serr').textContent=T('匯入好了')}
+    catch(e){$('serr').textContent=T('匯入沒有完成，再試一次')}
+  });
+};
+$('csv').onclick=async()=>{
+  if(!downloads)return $('serr').textContent=T('這個畫面不能存檔');
+  try{await downloads.save({filename:'記帳備份-'+todayStr()+'.csv',data:csvBlob(records)});$('serr').textContent=T('存好了')}
+  catch(e){$('serr').textContent=T('儲存失敗，請再試一次')}
+};
+
+let from=shift(todayStr(),-13),to=todayStr(),booted=false;
+const W=540,PH=764;
+let downloads=null;
+function clip(x,text,max){if(x.measureText(text).width<=max)return text;const c=[...text];while(c.length&&x.measureText(c.join('')+'…').width>max)c.pop();return c.join('')+'…'}
+function draw(o,rows,h,page,pages){
+  const cv=document.createElement('canvas');cv.width=W*2;cv.height=h*2;
+  const x=cv.getContext('2d');x.scale(2,2);
+  const text=(t,px,py,size,color,weight=400,align='left',max=W-64)=>{x.font=weight+' '+size+'px system-ui,"PingFang TC",sans-serif';x.fillStyle=color;x.textAlign=align;x.fillText(clip(x,t,max),px,py)};
+  x.fillStyle='#fff';x.fillRect(0,0,W,h);
+  x.fillStyle=ACCENTS[cfg.accent]||ACCENTS.indigo;x.fillRect(0,0,W,150);
+  text(o.title,32,42,18,'#fff',700);
+  const size=o.total.length>18?24:36;
+  text(o.total,32,96,size,'#fff',700);
+  text(T('截至 {0}・共 {1} 筆',o.date,o.count),32,126,14,'#ffffffcc');
+  let y=150;
+  rows.forEach(r=>{
+    text(r.name,32,y+27,17,'#181c2b',600,'left',W-200);
+    text(r.date,32,y+48,13,'#656b80');
+    text(r.amt,W-32,y+36,18,'#181c2b',700,'right',150);
+    y+=62;x.fillStyle='#dfe2ec';x.fillRect(32,y,W-64,1);
+  });
+  if(pages>1)text(page+' / '+pages,W-32,h-20,12,'#656b80',400,'right');
+  return cv;
+}
+const safe=t=>t.replace(/[^\p{L}\p{N}]+/gu,'');
+let sh=null;
+function openShare(id,who){
+  const person=who!==undefined;
+  const rs=records.filter(r=>inBook(r,id)&&(!person||open_(r)&&(who===null||r.who===who))).sort((a,b)=>(person?a.who.localeCompare(b.who):0)||a.date.localeCompare(b.date)||a.at-b.at);
+  if(!rs.length)return toast(T('目前沒有可分享的紀錄'));
+  const name=bookName(id);
+  sh={id,who,person,rs,what:person||!rs.some(r=>mine(r)&&r.cur!=='USD')?'list':'sum',name};
+  $('shtitle').textContent=person?(who===null?T('分享全部帳款'):T('分享 {0} 的明細',who)):T('分享「{0}」',name);
+  $('shmsg').textContent='';drawWhat();
+  $('shPdf').disabled=!window.jspdf;$('shPdf').hidden=$('shCsv').hidden=!downloads;
+  show($('share'));
+}
+function drawWhat(){
+  $('shwhat').hidden=sh.person;
+  $('shwhat').replaceChildren(...[['sum','總覽'],['list','每筆明細']].map(([k,n])=>{const b=btn(T(n),sh.what===k?'on':'',()=>{sh.what=k;drawWhat()});b.setAttribute('aria-pressed',sh.what===k);return b}));
+}
+function listData(){
+  const{person,who,rs,name}=sh,kinds={owe:'代付',treat:'招待',iou:'借入'},bal=net(rs);
+  return{title:person?T('帳款明細・{0}',who===null?T('全部'):who):T('{0}・明細',name),
+    total:person?(bal<0?T('應付 {0}',fmt(-bal,'TWD')):bal>0?T('應收 {0}',fmt(bal,'TWD')):T('已結清')):T('總支出 {0}',money(rs.filter(mine))),
+    date:todayStr(),count:rs.length,
+    rows:rs.map(r=>({name:person?(who===null?r.who+'・':'')+label(r):label(r)+(kinds[r.kind]?'（'+T(kinds[r.kind])+' '+r.who+'）':''),date:r.date,amt:(person&&r.kind==='iou'?'−':'')+fmt(r.amt,r.cur)}))};
+}
+const fileName=()=>(sh.person?'帳款-'+safe(sh.who??'全部'):(sh.what==='sum'?'總覽-':'明細-')+safe(sh.name))+'-'+todayStr();
+const MAXROWS=100;
+function picture(){
+  if(sh.what==='sum')return recapCanvas(sh.id);
+  const o=listData(),rows=o.rows.slice(-MAXROWS);
+  return draw(o,rows,150+rows.length*62+40,1,1);
+}
+async function store(filename,data,box){
+  try{await downloads.save({filename,data});$(box).textContent=T('存好了')}
+  catch(e){$(box).textContent=T('儲存失敗，請再試一次')}
+}
+let shotFile=null;
+$('shImg').onclick=()=>{
+  const cv=picture(),name=fileName()+'.png',img=$('pimg');
+  $('frame').classList.toggle('tall',cv.height/cv.width>2.2);
+  img.src=cv.toDataURL('image/png');
+  $('ohint').textContent=(sh.what==='list'&&sh.rs.length>MAXROWS?T('圖片只放最近 {0} 筆，完整的請存 PDF。',MAXROWS):'');
+  shotFile=null;$('ssend').hidden=true;$('spng').hidden=!downloads;
+  cv.toBlob(b=>{
+    if(!b)return;shotFile=new File([b],name,{type:'image/png'});
+    $('ssend').hidden=!navigator.canShare?.({files:[shotFile]});
+  },'image/png');
+  shut($('share'));$('shot').showModal();$('frame').scrollTop=0;
+};
+$('oclose').onclick=()=>$('shot').close();
+$('spng').onclick=()=>shotFile&&store(shotFile.name,shotFile,'ohint');
+$('ssend').onclick=async()=>{
+  try{await navigator.share({files:[shotFile]})}
+  catch(e){if(e.name!=='AbortError')$('ohint').textContent=T('這裡不能直接分享，請截圖或長按圖片。')}
+};
+$('shPdf').onclick=()=>{
+  const{jsPDF}=window.jspdf;let pdf;
+  if(sh.what==='sum'){
+    const cv=recapCanvas(sh.id),h=cv.height/2;
+    pdf=new jsPDF({unit:'px',format:[W,h],hotfixes:['px_scaling']});pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,W,h);
+  }else{
+    const o=listData(),per=9,pages=Math.ceil(o.rows.length/per);pdf=new jsPDF({unit:'px',format:[W,PH],hotfixes:['px_scaling']});
+    for(let i=0;i<pages;i++){
+      if(i)pdf.addPage([W,PH]);
+      pdf.addImage(draw(o,o.rows.slice(i*per,(i+1)*per),PH,i+1,pages).toDataURL('image/jpeg',.92),'JPEG',0,0,W,PH);
+    }
+  }
+  store(fileName()+'.pdf',pdf.output('blob'),'shmsg');
+};
+$('shCsv').onclick=()=>store(fileName()+'.csv',csvBlob(sh.rs),'shmsg');
+function recapCanvas(id){
+  const rs=records.filter(r=>inBook(r,id)&&r.cur!=='USD'),my=rs.filter(mine),sum=total(my);
+  const ds=rs.map(r=>r.date).sort(),days=Math.round((Date.parse(ds[ds.length-1])-Date.parse(ds[0]))/864e5)+1;
+  const byCat=allKeys().map(n=>({n,i:colorNo(n),v:total(my.filter(r=>catOf(r)===n))})).filter(x=>x.v).sort((a,b)=>b.v-a.v);
+  const perDay={};my.forEach(r=>perDay[r.date]=(perDay[r.date]||0)+r.amt);
+  const top=Object.entries(perDay).sort((a,b)=>b[1]-a[1])[0],big=[...my].sort((a,b)=>b.amt-a.amt)[0];
+  const colors=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'],H=430+byCat.length*46;
+  const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.scale(2,2);
+  const text=(t,px,py,size,c,weight=400,align='left',max=W-64)=>{x.font=weight+' '+size+'px system-ui,"PingFang TC",sans-serif';x.fillStyle=c;x.textAlign=align;x.fillText(clip(x,t,max),px,py)};
+  const day=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=ACCENTS[cfg.accent]||ACCENTS.indigo;x.fillRect(0,0,W,210);
+  text(bookName(id),32,52,24,'#fff',700);text(day(ds[0])+' – '+day(ds[ds.length-1])+'・'+T('{0} 天',days),32,80,14,'#ffffffcc');
+  text(T('總共花了'),32,122,14,'#ffffffcc');text(fmt(sum,'TWD'),32,170,48,'#fff',700);text(T('平均每天 {0}',fmt(Math.round(sum/days),'TWD')),32,195,14,'#ffffffcc');
+  let y=250;text(T('花在哪裡'),32,y,16,'#181c2b',700);
+  byCat.forEach(c=>{y+=46;text(catName(c.n)+'  '+Math.round(c.v/sum*100)+'%',32,y-12,15,'#181c2b',600);text(fmt(c.v,'TWD'),W-32,y-12,15,'#181c2b',700,'right');x.fillStyle='#eaecf3';x.fillRect(32,y-2,W-64,7);x.fillStyle=colors[c.i];x.fillRect(32,y-2,(W-64)*c.v/byCat[0].v,7)});
+  y+=56;text(T('花最多的一天'),32,y,13,'#6b7187');text(day(top[0])+'・'+fmt(top[1],'TWD'),32,y+28,19,'#181c2b',700);
+  y+=68;text(T('最大的一筆'),32,y,13,'#6b7187');text(label(big)+'・'+fmt(big.amt,'TWD'),32,y+28,19,'#181c2b',700);
+  return cv;
+}
+window.claude?.use('downloads').then(d=>downloads=d,()=>{});
+
+const snapState=()=>({view:cfg.book,expr:editing?'':expr,step,f:editing?null:['who','what','date'].map(i=>$(i).value),me:$('me').checked,kind:editing?'me':kind,cat,tab,range,from,to,open:$('sheet').open&&!editing});
+window.claude?.hot?.snapshot(snapState);
+let pending=null;
+function restore(d){
+  if(!d)return;
+  cfg.book=d.view||'all';
+  d.f?.forEach((v,i)=>v!=null&&($(['who','what','date'][i]).value=v));expr=d.expr||'';
+  $('me').checked=!!d.me;kind=d.kind||'me';cat=d.cat||'餐飲';tab=d.tab||'all';range=d.range||null;from=d.from||from;to=d.to||to;
+  pending=d.open;
+}
+$('date').value=todayStr();setCat(cat);setKind(kind);
+window.claude?.hot?.ready?window.claude.hot.ready(restore):restore(window.claude?.hot?.data);
+
+/* opened outside Claude: keep everything on this device */
+function localStore(){
+  const KEY='xbb-data';let data={},watch;
+  data=JSON.parse(localStorage.getItem(KEY)||'{}');
+  const emit=()=>watch?.({docs:Object.entries(data).map(([id,d])=>({id,data:()=>({...d})}))});
+  const commit=next=>{localStorage.setItem(KEY,JSON.stringify(next));data=next;queueMicrotask(emit)};
+  addEventListener('storage',e=>{if(e.key===KEY){data=JSON.parse(e.newValue||'{}');emit()}});
+  navigator.storage?.persist?.();
+  return{onSnapshot:f=>{watch=f;setTimeout(emit)},doc:id=>({
+    set:async d=>commit({...data,[id]:{...d}}),
+    update:async d=>{if(!data[id])throw 0;commit({...data,[id]:{...data[id],...d}})},
+    delete:async()=>{const n={...data};delete n[id];commit(n)}})};
+}
+const localSave={save:async({filename,data})=>{
+  const file=new File([data],filename,{type:data.type});
+  if(phone()&&navigator.canShare?.({files:[file]})){try{return await navigator.share({files:[file]})}catch(e){if(e.name==='AbortError')return}}
+  const a=el('a');a.href=URL.createObjectURL(file);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}};
+(async()=>{
+  const stop=t=>{const e=$('loading');if(e)e.textContent=T(t)};
+  try{
+    if(window.claude){
+      const db=await window.claude.use('db'),user=await window.claude.use('user'),id=await user?.id();
+      if(!db||!id)return stop('這個畫面無法儲存，請登入 Claude 後打開');
+      col=db.collection('data/users/'+id);
+    }else{col=localStore();downloads=localSave;if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+    col.onSnapshot(snap=>{
+      const docs=snap.docs.map(d=>({id:d.id,...d.data()}));
+      books=docs.filter(d=>d.type==='book').sort((a,b)=>a.at-b.at);
+      const s=docs.find(d=>d.type==='settings');
+      if(s){const{id:_,type:__,book:saved,last:___,...rest}=s;Object.assign(cfg,rest);if(!booted&&saved!=null)cfg.book=saved;applyCfg()}
+      records=docs.filter(d=>!d.type).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+      $('open').disabled=false;booted=true;render();
+      if(pending){pending=false;openSheet()}
+    },()=>stop('讀取失敗，重新整理看看'));
+  }catch(e){stop('讀取失敗，重新整理看看')}
+})();
+</script>
+</body>
+</html>
