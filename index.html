@@ -3053,7 +3053,7 @@ $('setupBtn').onclick=()=>{dropDrawer();startSetup()};
 const RELEASES=[
  {v:11,date:'2026-12-18',title:'月報上線，記帳類型一看就懂',items:['分析頁新增月報和年度回顧','新增紀錄改問「這筆錢是…」：我自己花的／我幫別人付／別人幫我付','拆帳更靈活：可以填自己的份、每人金額不同、部分結清、退款','同名店家自動合併，分析頁多了「常去的地方」','開場畫面會跟著外觀換樣子','分享網址有預覽圖，也可以用 btsai19.github.io/xiaobenben/?add 加一個點一下就記帳的圖示']},
  {v:8,date:'2026-12-17',title:'小本本上線：帳號、雲端同步、多款外觀',items:['帳本與子帳本、代墊和借款，支援六種語言','建立帳號後換裝置資料跟著你，離線也能記帳','十一種外觀主題加任意顏色調色盤，有新手教學','加到主畫面的安裝教學：選單 → 安裝到裝置']}];
-const LATEST=RELEASES[0].v,BUILD='2026.12.18k';
+const LATEST=RELEASES[0].v,BUILD='2026.12.18l';
 function logCard(r,fresh){
   const c=el('article',null,'log'+(fresh?' new':'')),h=el('header'),u=el('ul');
   h.append(el('b',T(r.title)));if(fresh)h.append(el('em','NEW'));h.append(el('small',dfmt(r.date,{month:'short',day:'numeric'})));
@@ -3438,8 +3438,14 @@ async function signOut(){
   try{await auth.signOut();await db.terminate();await db.clearPersistence()}catch(e){}
   location.reload();
 }
-const netPill=el('div',T('目前離線，記的內容會在連上網路後同步'));netPill.id='netpill';netPill.hidden=true;netPill.setAttribute('role','status');document.body.append(netPill);
-const paintNet=()=>{netPill.hidden=!(CLOUD&&col&&!navigator.onLine);netPill.textContent=T('目前離線，記的內容會在連上網路後同步')};
+const netPill=el('div',T('目前離線，記的內容會在連上網路後同步'));netPill.id='netpill';netPill.hidden=true;netPill.setAttribute('role','status');
+/* kept out of the page while online: iOS fades the top edge of the screen when a fixed element sits there, even an invisible one */
+let netT;
+const paintNet=()=>{
+  const off=!!(CLOUD&&col&&!navigator.onLine);netPill.textContent=T('目前離線，記的內容會在連上網路後同步');clearTimeout(netT);
+  if(off){if(!netPill.isConnected)document.body.append(netPill);requestAnimationFrame(()=>requestAnimationFrame(()=>{netPill.hidden=false}))}
+  else{netPill.hidden=true;netT=setTimeout(()=>netPill.remove(),400)}
+};
 addEventListener('online',()=>{paintSync();paintNet()});addEventListener('offline',()=>{paintSync();paintNet()});
 $('acctBtn').onclick=()=>{dropDrawer();openAcct()};
 
