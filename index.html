@@ -2500,7 +2500,7 @@ function hap(p){
 const buzz=()=>hap(9);
 function skinFx(k){
   if(!moving())return;
-  document.getElementById('fx')?.remove();
+  {const o=document.getElementById('fx');if(o){try{o.hidePopover&&o.hidePopover()}catch(e){}o.remove()}}
   const fx=el('div');fx.id='fx';fx.setAttribute('aria-hidden','true');document.body.append(fx);
   if(fx.showPopover){fx.popover='manual';fx.showPopover()}
   const W=innerWidth,H=innerHeight;
@@ -2511,7 +2511,7 @@ function skinFx(k){
   if(k==='paper'){for(let i=0;i<3;i++)put('i','inset:0;background:#fffaee;border-left:1px solid #d8ccb0;box-shadow:-14px 0 30px #0003;transform-origin:left',[{transform:'translateX(100%) rotate(3deg)'},{transform:'none',offset:.45},{transform:'translateX(-105%) rotate(-4deg)'}],{delay:i*130,duration:820})}
   else if(k==='candy'){['#ff9ec4','#ffd36e','#9fe0c8'].forEach((c,i)=>put('i','width:92px;height:92px;border-radius:50%;bottom:-100px;left:'+(W*(.12+i*.3))+'px;background:'+c,[{translate:'0 0',scale:'1 1'},{translate:'0 '+-H*.5+'px',scale:'.85 1.15',offset:.4},{translate:'0 '+-H*.38+'px',scale:'1.2 .8',offset:.6},{translate:'0 '+-H*.44+'px',scale:'1 1',offset:.75},{translate:'0 80px',scale:'.9 1.1'}],{delay:i*110,duration:1200}))}
   else if(k==='neon'){const g=draw('M16 60H'+(W-16)+'V'+(H-40)+'H16Z','#5ef2ff',3,[{strokeDashoffset:100},{strokeDashoffset:0}]);g.style.filter='drop-shadow(0 0 6px #5ef2ff) drop-shadow(0 0 16px #ff4fd8)';g.animate([{opacity:1},{opacity:.15,offset:.62},{opacity:1,offset:.68},{opacity:.25,offset:.74},{opacity:1,offset:.82},{opacity:0}],{duration:1300,fill:'forwards'})}
-  else if(k==='pixel'){const c=6,s=Math.ceil(W/c),r=Math.ceil(H/s);for(let y=0;y<r;y++)for(let x=0;x<c;x++)put('i','width:'+s+'px;height:'+s+'px;left:'+x*s+'px;top:'+y*s+'px;background:'+((x+y)%2?'#1d6b50':'#8fbf6a'),[{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.55},{opacity:0}],{delay:(x+y)*38,duration:520,easing:'steps(3)'})}
+  else if(k==='pixel'){const c=5,s=Math.ceil(W/c),r=Math.ceil(H/s);for(let y=0;y<r;y++)for(let x=0;x<c;x++)put('i','width:'+s+'px;height:'+s+'px;left:'+x*s+'px;top:'+y*s+'px;background:'+((x+y)%2?'#1d6b50':'#8fbf6a'),[{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.55},{opacity:0}],{delay:(x+y)*34,duration:480,easing:'linear',fill:'backwards'})}
   else if(k==='glass'){put('i','top:-20%;bottom:-20%;width:46%;left:0;rotate:16deg;background:linear-gradient(90deg,transparent,#ffffffd0,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)',[{translate:-W*.8+'px'},{translate:W*1.4+'px'}],{duration:1000,easing:'ease-in-out'});[[.2,.3,70],[.7,.55,120],[.45,.75,50]].forEach(([x,y,d],i)=>put('i','width:'+d+'px;height:'+d+'px;border-radius:50%;left:'+W*x+'px;top:'+H*y+'px;border:1px solid #fff;background:#ffffff44',[{scale:.2,opacity:0},{scale:1,opacity:1,offset:.5},{scale:1.25,opacity:0}],{delay:i*120,duration:900}))}
   else if(k==='news'){const n=put('b',mid+'width:78%;padding:18px;background:#f4f2ec;color:#111;text-align:center;font:900 44px/1.1 serif;border-block:6px double #111;box-shadow:0 20px 50px #0007',[{rotate:'0deg',scale:.05,opacity:0},{rotate:'1074deg',scale:1,opacity:1}],{duration:800,easing:'ease-out'},T('號外'));fade(n,1150)}
   else if(k==='pop'){const n=put('b',mid+'width:250px;height:250px;display:grid;place-items:center;background:#ff6fae;color:#111;font:900 54px system-ui;clip-path:polygon(50% 0,61% 22%,84% 12%,78% 37%,100% 50%,78% 63%,88% 88%,62% 79%,50% 100%,38% 79%,14% 89%,22% 63%,0 50%,22% 37%,15% 12%,39% 22%)',[{scale:0,rotate:'-40deg'},{scale:1.25,rotate:'8deg',offset:.6},{scale:1,rotate:'0deg'}],{duration:520},'POW!');fade(n,900)}
@@ -2519,7 +2519,11 @@ function skinFx(k){
   else if(k==='chalk'){const back=put('i','inset:0;background:#24413a',[{opacity:0},{opacity:.92}],{duration:180});draw('M'+W*.15+' '+H*.45+'C'+W*.3+' '+H*.3+' '+W*.42+' '+H*.58+' '+W*.55+' '+H*.44+'S'+W*.78+' '+H*.34+' '+W*.86+' '+H*.4,'#f4f4ea',7,[{strokeDashoffset:100},{strokeDashoffset:0}],{delay:150});draw('M'+W*.2+' '+H*.54+'L'+W*.78+' '+H*.52,'#ffe58a',5,[{strokeDashoffset:100},{strokeDashoffset:0}],{delay:700,duration:400});fade(fx,1300)}
   else if(k==='dev'){put('i','inset:0;background:linear-gradient(115deg,#ffd76a,#ff8ad8,#8ab8ff,#6fffd2);mix-blend-mode:screen',[{clipPath:'polygon(0 0,0 0,0 0)'},{clipPath:'polygon(0 0,230% 0,0 230%)',offset:.55,opacity:.85},{clipPath:'polygon(0 0,230% 0,0 230%)',opacity:0}],{duration:1100})}
   else{[0,1,2].forEach(i=>put('i',mid+'width:90px;height:90px;border-radius:50%;border:3px solid var(--acc)',[{scale:.2,opacity:.9},{scale:7,opacity:0}],{delay:i*140,duration:850}))}
-  clearTimeout(skinFx.t);skinFx.t=setTimeout(()=>fx.remove(),1800);
+  /* always tear the layer down, even if a timer is late: cancel animations, leave the top layer, remove */
+  const gone=()=>{try{fx.getAnimations({subtree:true}).forEach(a=>a.cancel())}catch(e){}try{fx.hidePopover&&fx.hidePopover()}catch(e){}fx.remove()};
+  clearTimeout(skinFx.t);skinFx.t=setTimeout(gone,1700);
+  try{Promise.allSettled(fx.getAnimations({subtree:true}).map(a=>a.finished)).then(()=>setTimeout(gone,60))}catch(e){}
+  addEventListener('pointerdown',gone,{once:true,capture:true});
 }
 function preview(){
   const p=el('div',null,'pvh');p.append(el('small',T('支出')),el('b','NT$1,280'));
@@ -2803,6 +2807,14 @@ $('fbSend').onclick=async()=>{
   }catch(e){$('fbSend').disabled=false;err('送出失敗，請再試一次')}
 };
 $('devin').onclick=()=>openInstall();
+/* sheets opened from the side menu return to it when they are closed */
+let backToMenu=false;
+const FROM_MENU=['catBtn','wordBtn','lookBtn','langBtn','dataBtn','logBtn','fbBtn','tipBtn','faqBtn','instBtn'];
+$('drawer').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&FROM_MENU.includes(b.id))backToMenu=true});
+document.addEventListener('close',e=>{
+  if(!backToMenu||e.target===$('drawer')||e.target.id==='toast')return;
+  setTimeout(()=>{if(backToMenu&&!document.querySelector('dialog[open]')){backToMenu=false;$('menuBtn').click()}},120);
+},true);
 $('helpBtn').onclick=()=>{dropDrawer();openMenu(T('說明與教學'),[[T('使用小技巧'),()=>$('tipBtn').click()],[T('使用教學'),()=>$('tourBtn').click()],[T('常見問題'),()=>$('faqBtn').click()],[T('安裝到裝置'),()=>$('instBtn').click()],[T('重新跑新手設定'),()=>$('setupBtn').click()]])};
 document.querySelector('#drawer .dhead').onclick=()=>{if(auth?.currentUser)$('acctBtn').click()};
 $('reloadBtn').onclick=async()=>{try{const r=await navigator.serviceWorker?.getRegistration();await Promise.race([r?.update(),new Promise(f=>setTimeout(f,1500))])}catch(e){}location.reload()};
@@ -2819,7 +2831,7 @@ const RELEASES=[
  {v:3,date:'2026-12-17',title:'更新通知',items:['有新版本時會跳出更新內容','選單裡多了「更新紀錄」']},
  {v:2,date:'2026-12-17',title:'主題與新手教學',items:['五種風格主題，外觀頁可即時預覽','新手設定和聚光燈教學','長按不再跳出選字','修正 iPhone 底部黑條']},
  {v:1,date:'2026-12-17',title:'小本本上線',items:['帳本與子帳本、代墊和借款','六種上方樣式','六種語言','可以加到手機主畫面']}];
-const LATEST=RELEASES[0].v,BUILD='2026.12.18e';
+const LATEST=RELEASES[0].v,BUILD='2026.12.18g';
 function logCard(r,fresh){
   const c=el('article',null,'log'+(fresh?' new':'')),h=el('header'),u=el('ul');
   h.append(el('b',T(r.title)));if(fresh)h.append(el('em','NEW'));h.append(el('small',dfmt(r.date,{month:'short',day:'numeric'})));
