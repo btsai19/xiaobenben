@@ -1253,45 +1253,48 @@ body.home .topbar,body.home.scrolled .topbar{position:relative;background:transp
 
 html.isdesk body>*:not(#desk):not(script){display:none!important}
 #desk{display:none}
-html.isdesk #desk{display:flex;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);padding:24px;overflow-y:auto}
-#desk .dk{width:min(400px,100%);text-align:center}
-#desk svg.i{width:56px;height:56px;color:var(--acc)}
-#desk h2{margin:12px 0 8px;font-size:24px}
-#desk p.sub{margin:0 0 18px;line-height:1.6}
-#desk .dqr{width:172px;margin:0 auto 18px;border-radius:14px;overflow:hidden;box-shadow:0 2px 14px #0003}
-#desk .dqr svg{display:block;width:100%;height:auto}
-#desk .big{width:100%}
-#deskLang{margin-top:16px}
-#deskLang .alangs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-#deskLang .alangs button{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;background:var(--card);font-size:12.5px;color:var(--sub);border:1.5px solid transparent;white-space:nowrap}
-#deskLang .alangs button.on{border-color:var(--acc);color:var(--ink);font-weight:600}
-#desk .dfeat{list-style:none;margin:20px 0 0;padding:0;text-align:left;color:var(--sub);font-size:14px;line-height:1.5}
-#desk .dfeat li{padding:7px 0 7px 22px;position:relative}
-#desk .dfeat li::before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
-
-#desk{overflow:hidden}
-#desk .dk{position:relative;z-index:1}
+html.isdesk #desk{display:flex;position:fixed;inset:0;z-index:999;padding:24px;overflow:hidden auto;color-scheme:dark;color:#fff;background:radial-gradient(110% 70% at 50% -15%,#1c2660,transparent 62%),#060917;perspective:1200px}
 #desk .dbg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#desk .dbg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.38;will-change:translate,scale;animation:dk-orb 17s ease-in-out infinite alternate}
-#desk .dbg i:nth-child(1){width:52vmax;height:52vmax;left:-14vmax;top:-18vmax;background:var(--acc)}
-#desk .dbg i:nth-child(2){width:44vmax;height:44vmax;right:-12vmax;bottom:-14vmax;background:#ff9ec7;animation-duration:21s;animation-delay:-6s}
-#desk .dbg i:nth-child(3){width:34vmax;height:34vmax;left:38%;top:48%;background:#7fd6ff;opacity:.3;animation-duration:25s;animation-delay:-11s}
-#desk .dbg b{position:absolute;bottom:-70px;left:var(--x);font:700 var(--s)/1 var(--num,inherit);color:var(--acc);opacity:0;animation:dk-up var(--t) linear var(--d) infinite}
-@keyframes dk-orb{0%{translate:0 0;scale:1}50%{translate:7vmax -5vmax;scale:1.15}100%{translate:-6vmax 6vmax;scale:.92}}
-@keyframes dk-up{0%{translate:0 0;rotate:-8deg;opacity:0}12%{opacity:.2}88%{opacity:.2}100%{translate:18px -115vh;rotate:12deg;opacity:0}}
-@keyframes dk-in{from{opacity:0;translate:0 22px;scale:.97}}
-#desk .dk>*{animation:dk-in .8s cubic-bezier(.2,.8,.2,1) backwards}
-#desk .dk>:nth-child(2){animation-delay:.08s}#desk .dk>:nth-child(3){animation-delay:.16s}#desk .dk>:nth-child(4){animation-delay:.26s}#desk .dk>:nth-child(5){animation-delay:.38s}#desk .dk>:nth-child(6){animation-delay:.48s}#desk .dk>:nth-child(7){animation-delay:.58s}
-#desk .dk>svg.i{animation:dk-in .8s cubic-bezier(.2,.8,.2,1) backwards,dk-bob 3.4s ease-in-out .9s infinite;transform-origin:50% 80%}
-@keyframes dk-bob{0%,100%{rotate:-5deg;translate:0 0}50%{rotate:5deg;translate:0 -6px}}
-#desk .dqr{position:relative;animation:dk-in .8s cubic-bezier(.2,.8,.2,1) .26s backwards,dk-ring 2.8s ease-out 1.2s infinite}
-#desk .dqr::after{content:"";position:absolute;left:0;right:0;top:-34px;height:34px;background:linear-gradient(transparent,color-mix(in srgb,var(--acc) 35%,transparent),transparent);animation:dk-scan 2.8s ease-in-out 1.2s infinite}
-@keyframes dk-scan{0%{top:-34px}100%{top:100%}}
-@keyframes dk-ring{0%{box-shadow:0 2px 14px #0003,0 0 0 0 color-mix(in srgb,var(--acc) 40%,transparent)}75%,100%{box-shadow:0 2px 14px #0003,0 0 0 20px transparent}}
-#desk .big{position:relative;overflow:hidden}
-#desk .big::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,#fff5,transparent);transform:skewX(-20deg);animation:dk-shine 4.5s ease-in-out 1.6s infinite}
-@keyframes dk-shine{0%{left:-40%}35%,100%{left:130%}}
-@media (prefers-reduced-motion:reduce){#desk *,#desk *::after{animation:none!important}}
+#desk .dbg i{position:absolute;border-radius:50%;filter:blur(90px);will-change:translate,scale;animation:dk-orb 40s ease-in-out infinite alternate}
+#desk .dbg i:nth-child(1){width:60vmax;height:60vmax;left:-18vmax;top:-24vmax;background:#4455ff;opacity:.34}
+#desk .dbg i:nth-child(2){width:52vmax;height:52vmax;right:-16vmax;bottom:-22vmax;background:#8b5cf6;opacity:.26;animation-duration:52s;animation-delay:-14s}
+#desk .dbg i:nth-child(3){width:34vmax;height:34vmax;left:46%;top:38%;background:#22d3ee;opacity:.12;animation-duration:64s;animation-delay:-30s}
+#desk .dbg::before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff0a 1px,transparent 1px) 0 0/72px 72px,linear-gradient(90deg,#ffffff0a 1px,transparent 1px) 0 0/72px 72px;-webkit-mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent 80%);mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent 80%)}
+#desk .dbg u{position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.08;mix-blend-mode:overlay}
+@keyframes dk-orb{0%{translate:0 0;scale:1}50%{translate:6vmax -4vmax;scale:1.12}100%{translate:-5vmax 5vmax;scale:.95}}
+#desk .dk{position:relative;z-index:1;margin:auto;width:min(480px,100%);padding:28px 32px 20px;text-align:center;border-radius:30px;background:linear-gradient(165deg,#ffffff17,#ffffff06);border:1px solid #ffffff1f;box-shadow:0 40px 90px #0009,inset 0 1px 0 #ffffff2e;-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);transform:rotateX(var(--ty,0deg)) rotateY(var(--tx,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1);animation:dk-card 1s cubic-bezier(.2,.8,.2,1) backwards}
+#desk .dk::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),#ffffff1f,transparent 62%)}
+@keyframes dk-card{from{opacity:0;translate:0 30px;scale:.97;filter:blur(8px)}}
+@keyframes dk-in{from{opacity:0;translate:0 16px;filter:blur(5px)}}
+#desk .dk>*{position:relative;animation:dk-in .9s cubic-bezier(.2,.8,.2,1) backwards}
+#desk .dk>:nth-child(1){animation-delay:.25s}#desk .dk>:nth-child(2){animation-delay:.34s}#desk .dk>:nth-child(3){animation-delay:.42s}#desk .dk>:nth-child(4){animation-delay:.52s}#desk .dk>:nth-child(5){animation-delay:.64s}#desk .dk>:nth-child(6){animation-delay:.72s}#desk .dk>:nth-child(7){animation-delay:.8s}
+#desk .dmark{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;color:#ffffffb8;font-size:13px;font-weight:600;letter-spacing:.42em;padding-left:.42em}
+#desk .dmark img{width:30px;height:30px;border-radius:9px;box-shadow:0 4px 14px #0006,0 0 0 1px #ffffff26}
+#desk h2{margin:0 0 8px;font-size:24px;font-weight:700;letter-spacing:.02em;color:#fff}
+#desk p.sub{margin:0 auto 22px;max-width:400px;line-height:1.7;font-size:14px;color:#ffffff99}
+#desk .dqr{position:relative;width:164px;margin:0 auto 22px}
+#desk .dqr::before,#desk .dqr::after{content:"";position:absolute;inset:-12px;pointer-events:none;background:linear-gradient(#a9b6ff,#a9b6ff) 0 0/20px 2px,linear-gradient(#a9b6ff,#a9b6ff) 0 0/2px 20px,linear-gradient(#a9b6ff,#a9b6ff) 100% 0/20px 2px,linear-gradient(#a9b6ff,#a9b6ff) 100% 0/2px 20px;background-repeat:no-repeat;border-radius:6px;opacity:.85}
+#desk .dqr::after{background:linear-gradient(#a9b6ff,#a9b6ff) 0 100%/20px 2px,linear-gradient(#a9b6ff,#a9b6ff) 0 100%/2px 20px,linear-gradient(#a9b6ff,#a9b6ff) 100% 100%/20px 2px,linear-gradient(#a9b6ff,#a9b6ff) 100% 100%/2px 20px;background-repeat:no-repeat}
+#desk .dfr{position:relative;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 14px 40px #0007,0 0 0 1px #ffffff40;animation:dk-glow 4.5s ease-in-out infinite}
+#desk .dfr svg{display:block;width:100%;height:auto}
+#desk .dfr s{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#6f82ff,transparent);box-shadow:0 0 14px 3px #6f82ff88;animation:dk-scan 3.4s cubic-bezier(.45,0,.55,1) 1.4s infinite alternate}
+@keyframes dk-scan{from{top:0}to{top:calc(100% - 2px)}}
+@keyframes dk-glow{50%{box-shadow:0 14px 40px #0007,0 0 0 1px #ffffff40,0 0 46px #6f82ff40}}
+#desk .big{width:100%;position:relative;overflow:hidden;padding:15px;border-radius:16px;font-size:15px;font-weight:650;letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,#5b6dff,#3d50e0);box-shadow:0 10px 26px #3d50e066,inset 0 1px 0 #ffffff4d;transition:transform .25s,box-shadow .25s}
+#desk .big:hover{transform:translateY(-1px);box-shadow:0 14px 32px #3d50e08a,inset 0 1px 0 #ffffff4d}
+#desk .big::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:28%;background:linear-gradient(100deg,transparent,#ffffff40,transparent);transform:skewX(-20deg);animation:dk-shine 6s ease-in-out 2s infinite}
+@keyframes dk-shine{0%{left:-40%}30%,100%{left:140%}}
+#deskLang{margin-top:14px}
+#deskLang .alangs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#deskLang .alangs button{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;background:#ffffff0d;font-size:12px;color:#ffffffa6;border:1px solid #ffffff1a;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+#deskLang .alangs button:hover{background:#ffffff1a}
+#deskLang .alangs button.on{background:#ffffff1f;border-color:#ffffff59;color:#fff;font-weight:600}
+#desk .dfeat{list-style:none;margin:18px 0 0;padding:2px 0 0;text-align:left;border-top:1px solid #ffffff14;color:#ffffff99;font-size:13px;line-height:1.45}
+#desk .dfeat li{padding:8px 0 8px 30px;position:relative}
+#desk .dfeat li+li{border-top:1px solid #ffffff0d}
+#desk .dfeat li::before{content:"";position:absolute;left:4px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#6f82ff33;box-shadow:inset 0 0 0 1px #8b9bff80}
+#desk .dfeat li::after{content:"";position:absolute;left:9px;top:50%;width:4px;height:7px;margin-top:-6px;border:solid #c3ccff;border-width:0 1.6px 1.6px 0;rotate:45deg}
+@media (prefers-reduced-motion:reduce){#desk *,#desk *::after{animation:none!important}#desk .dk{transition:none}}
 
 </style>
 </head>
@@ -1306,16 +1309,16 @@ box.setAttribute('popover','manual');
 addEventListener('error',e=>{if(e.error)show()});
 setTimeout(()=>{const s=document.getElementById('splash');if(s&&s.offsetParent!==null||s&&getComputedStyle(s).display!=='none'&&getComputedStyle(s).visibility!=='hidden'&&getComputedStyle(s).opacity!=='0')show()},12000)})();
 </script>
-<div id="desk"><div class="dbg" aria-hidden="true"><i></i><i></i><i></i><b style="--x:8%;--t:22s;--d:0s;--s:16px">NT$</b><b style="--x:30%;--t:26s;--d:-8s;--s:19px">$</b><b style="--x:52%;--t:20s;--d:-4s;--s:22px">¥</b><b style="--x:70%;--t:24s;--d:-14s;--s:25px">€</b><b style="--x:88%;--t:28s;--d:-2s;--s:28px">₩</b><b style="--x:18%;--t:25s;--d:-18s;--s:17px">₹</b><b style="--x:62%;--t:23s;--d:-10s;--s:20px">HK$</b><b style="--x:40%;--t:27s;--d:-20s;--s:23px">$</b><b style="--x:80%;--t:21s;--d:-6s;--s:26px">¥</b></div>
-  <div class="dk">
-  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+<div id="desk"><div class="dbg" aria-hidden="true"><i></i><i></i><i></i><u></u></div>
+ <div class="dk" id="dk">
+  <div class="dmark"><img src="icon-192.png" alt=""><span>小本本</span></div>
   <h2>請用手機開啟小本本</h2>
   <p class="sub">小本本是專為手機設計的記帳本，不支援電腦。用手機掃描下面的 QR，或把網址傳到手機，再加到主畫面就能用。</p>
-  <div class="dqr"><svg viewBox="-3 -3 35 35" aria-label="QR"><rect x="-3" y="-3" width="35" height="35" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h1v1h-1zM12 0h2v1h-2zM17 0h3v1h-3zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM12 1h2v1h-2zM18 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h4v1h-4zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h5v1h-5zM17 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h3v1h-3zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h4v1h-4zM19 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h5v1h-5zM14 7h1v1h-1zM16 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM13 8h1v1h-1zM16 8h5v1h-5zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h2v1h-2zM0 9h3v1h-3zM4 9h2v1h-2zM8 9h1v1h-1zM10 9h4v1h-4zM16 9h9v1h-9zM28 9h1v1h-1zM0 10h2v1h-2zM3 10h2v1h-2zM6 10h1v1h-1zM9 10h1v1h-1zM13 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM26 10h2v1h-2zM0 11h1v1h-1zM2 11h1v1h-1zM5 11h1v1h-1zM10 11h2v1h-2zM15 11h2v1h-2zM18 11h2v1h-2zM21 11h2v1h-2zM28 11h1v1h-1zM3 12h2v1h-2zM6 12h1v1h-1zM8 12h5v1h-5zM14 12h2v1h-2zM17 12h3v1h-3zM21 12h1v1h-1zM25 12h2v1h-2zM0 13h3v1h-3zM4 13h2v1h-2zM8 13h3v1h-3zM12 13h1v1h-1zM14 13h3v1h-3zM19 13h1v1h-1zM21 13h2v1h-2zM26 13h3v1h-3zM0 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM13 14h1v1h-1zM16 14h4v1h-4zM22 14h3v1h-3zM26 14h3v1h-3zM0 15h5v1h-5zM7 15h1v1h-1zM9 15h4v1h-4zM14 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM24 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM2 16h5v1h-5zM9 16h1v1h-1zM11 16h1v1h-1zM14 16h2v1h-2zM18 16h1v1h-1zM24 16h2v1h-2zM27 16h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM7 17h2v1h-2zM10 17h1v1h-1zM12 17h1v1h-1zM14 17h2v1h-2zM17 17h2v1h-2zM20 17h2v1h-2zM23 17h1v1h-1zM25 17h3v1h-3zM0 18h1v1h-1zM2 18h2v1h-2zM5 18h4v1h-4zM11 18h1v1h-1zM13 18h4v1h-4zM18 18h1v1h-1zM20 18h3v1h-3zM24 18h1v1h-1zM26 18h1v1h-1zM2 19h1v1h-1zM8 19h1v1h-1zM10 19h5v1h-5zM16 19h2v1h-2zM20 19h2v1h-2zM26 19h1v1h-1zM1 20h6v1h-6zM8 20h1v1h-1zM10 20h2v1h-2zM13 20h2v1h-2zM16 20h3v1h-3zM20 20h7v1h-7zM8 21h5v1h-5zM16 21h3v1h-3zM20 21h1v1h-1zM24 21h5v1h-5zM0 22h7v1h-7zM8 22h3v1h-3zM14 22h1v1h-1zM17 22h1v1h-1zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM13 23h4v1h-4zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h2v1h-2zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM9 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h5v1h-5zM26 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h2v1h-2zM12 25h1v1h-1zM15 25h3v1h-3zM19 25h1v1h-1zM24 25h2v1h-2zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h2v1h-2zM16 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h2v1h-2zM18 28h3v1h-3zM22 28h2v1h-2zM27 28h1v1h-1z" fill="#111"/></svg></div>
+  <div class="dqr"><div class="dfr"><svg viewBox="-3 -3 35 35" aria-label="QR"><rect x="-3" y="-3" width="35" height="35" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h1v1h-1zM12 0h2v1h-2zM17 0h3v1h-3zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM12 1h2v1h-2zM18 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h4v1h-4zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h5v1h-5zM17 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h3v1h-3zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h4v1h-4zM19 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h5v1h-5zM14 7h1v1h-1zM16 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM13 8h1v1h-1zM16 8h5v1h-5zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h2v1h-2zM0 9h3v1h-3zM4 9h2v1h-2zM8 9h1v1h-1zM10 9h4v1h-4zM16 9h9v1h-9zM28 9h1v1h-1zM0 10h2v1h-2zM3 10h2v1h-2zM6 10h1v1h-1zM9 10h1v1h-1zM13 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM26 10h2v1h-2zM0 11h1v1h-1zM2 11h1v1h-1zM5 11h1v1h-1zM10 11h2v1h-2zM15 11h2v1h-2zM18 11h2v1h-2zM21 11h2v1h-2zM28 11h1v1h-1zM3 12h2v1h-2zM6 12h1v1h-1zM8 12h5v1h-5zM14 12h2v1h-2zM17 12h3v1h-3zM21 12h1v1h-1zM25 12h2v1h-2zM0 13h3v1h-3zM4 13h2v1h-2zM8 13h3v1h-3zM12 13h1v1h-1zM14 13h3v1h-3zM19 13h1v1h-1zM21 13h2v1h-2zM26 13h3v1h-3zM0 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM13 14h1v1h-1zM16 14h4v1h-4zM22 14h3v1h-3zM26 14h3v1h-3zM0 15h5v1h-5zM7 15h1v1h-1zM9 15h4v1h-4zM14 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM24 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM2 16h5v1h-5zM9 16h1v1h-1zM11 16h1v1h-1zM14 16h2v1h-2zM18 16h1v1h-1zM24 16h2v1h-2zM27 16h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM7 17h2v1h-2zM10 17h1v1h-1zM12 17h1v1h-1zM14 17h2v1h-2zM17 17h2v1h-2zM20 17h2v1h-2zM23 17h1v1h-1zM25 17h3v1h-3zM0 18h1v1h-1zM2 18h2v1h-2zM5 18h4v1h-4zM11 18h1v1h-1zM13 18h4v1h-4zM18 18h1v1h-1zM20 18h3v1h-3zM24 18h1v1h-1zM26 18h1v1h-1zM2 19h1v1h-1zM8 19h1v1h-1zM10 19h5v1h-5zM16 19h2v1h-2zM20 19h2v1h-2zM26 19h1v1h-1zM1 20h6v1h-6zM8 20h1v1h-1zM10 20h2v1h-2zM13 20h2v1h-2zM16 20h3v1h-3zM20 20h7v1h-7zM8 21h5v1h-5zM16 21h3v1h-3zM20 21h1v1h-1zM24 21h5v1h-5zM0 22h7v1h-7zM8 22h3v1h-3zM14 22h1v1h-1zM17 22h1v1h-1zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM13 23h4v1h-4zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h2v1h-2zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM9 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h5v1h-5zM26 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h2v1h-2zM12 25h1v1h-1zM15 25h3v1h-3zM19 25h1v1h-1zM24 25h2v1h-2zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h2v1h-2zM16 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h2v1h-2zM18 28h3v1h-3zM22 28h2v1h-2zM27 28h1v1h-1z" fill="#111"/></svg><s></s></div></div>
   <button type="button" class="big" id="deskCopy">複製網址</button>
   <div id="deskLang"></div>
   <ul class="dfeat"><li>幾秒記好一筆，代墊的錢也分得清楚</li><li>八種語言、九種幣別，朋友各用各的</li><li>資料跟著帳號走，換手機也都在</li></ul>
-</div></div>
+ </div></div>
 <div id="splash" aria-hidden="true"><div id="splash" aria-hidden="true">
   <div class="glow"></div><div class="sdeco"></div>
   <div class="stage">
@@ -3156,7 +3159,7 @@ function drawLangs(){
 function refreshText(){for(const i of ['date','into','bbudget'])$(i).value=$(i).value;setCat(cat);setKind(kind);screen='';render()}
 $('langBtn').onclick=()=>{drawLangs();fromMenu('langs')};
 collect();applyLang();
-if(window.__desk){const f=()=>{const bar=el('div',null,'alangs');bar.setAttribute('role','group');LANGS.forEach(([k,flag,n])=>{const b=btn(null,k===lang?'on':'',()=>{if(k===lang)return;lang=k;try{localStorage.setItem('xbb-lang',k)}catch(e){}applyLang();f()});b.append(el('i',flag),el('span',n));b.setAttribute('aria-pressed',k===lang);bar.append(b)});$('deskLang').replaceChildren(bar)};f()}
+if(window.__desk){const dk=$('dk');addEventListener('pointermove',e=>{const r=dk.getBoundingClientRect();dk.style.setProperty('--mx',(e.clientX-r.left)+'px');dk.style.setProperty('--my',(e.clientY-r.top)+'px');dk.style.setProperty('--tx',((e.clientX/innerWidth-.5)*5).toFixed(2)+'deg');dk.style.setProperty('--ty',((.5-e.clientY/innerHeight)*4).toFixed(2)+'deg')},{passive:true});const f=()=>{const bar=el('div',null,'alangs');bar.setAttribute('role','group');LANGS.forEach(([k,flag,n])=>{const b=btn(null,k===lang?'on':'',()=>{if(k===lang)return;lang=k;try{localStorage.setItem('xbb-lang',k)}catch(e){}applyLang();f()});b.append(el('i',flag),el('span',n));b.setAttribute('aria-pressed',k===lang);bar.append(b)});$('deskLang').replaceChildren(bar)};f()}
 /* arrive: the app keeps moving in the same direction as the dive */
 const phone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen_.width,screen_.height)<600,screen_=window.screen;
 let entered=false;
@@ -3380,7 +3383,7 @@ $('setupBtn').onclick=()=>{dropDrawer();startSetup()};
 const RELEASES=[
  {v:11,date:'2026-12-18',title:'多幣別、日文簡中上線，圖表也能點',items:['多幣別：9 種幣別，主要幣別依語言預設，記帳時可以單筆切換','新增日文和簡體中文，共八種語言；第一次進來會偵測手機語言，登入、驗證信也一起換','分析頁的圖表可以點或長按，圓餅、長條、數字方塊都會浮出細節','分析頁新增月報和年度回顧','新增紀錄改問「這筆錢是…」：我自己花的／我幫別人付／別人幫我付','拆帳更靈活：可以填自己的份、每人金額不同、部分結清、退款','同名店家自動合併，分析頁多了「常去的地方」','開場畫面會跟著外觀換樣子','分享網址有預覽圖，也可以用 btsai19.github.io/xiaobenben/?add 加一個點一下就記帳的圖示']},
  {v:8,date:'2026-12-17',title:'小本本上線：帳號、雲端同步、多款外觀',items:['帳本與子帳本、代墊和借款，支援八種語言','建立帳號後換裝置資料跟著你，離線也能記帳','十一種外觀主題加任意顏色調色盤，有新手教學','加到主畫面的安裝教學：選單 → 安裝到裝置']}];
-const LATEST=RELEASES[0].v,BUILD='2026.12.18y';
+const LATEST=RELEASES[0].v,BUILD='2026.12.18za';
 function logCard(r,fresh){
   const c=el('article',null,'log'+(fresh?' new':'')),h=el('header'),u=el('ul');
   h.append(el('b',T(r.title)));if(fresh)h.append(el('em','NEW'));h.append(el('small',dfmt(r.date,{month:'short',day:'numeric'})));
