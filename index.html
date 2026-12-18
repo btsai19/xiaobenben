@@ -1261,6 +1261,10 @@ html.isdesk #desk{display:flex;position:fixed;inset:0;z-index:999;align-items:ce
 #desk .dqr{width:172px;margin:0 auto 18px;border-radius:14px;overflow:hidden;box-shadow:0 2px 14px #0003}
 #desk .dqr svg{display:block;width:100%;height:auto}
 #desk .big{width:100%}
+#deskLang{margin-top:16px}
+#deskLang .alangs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#deskLang .alangs button{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;background:var(--card);font-size:12.5px;color:var(--sub);border:1.5px solid transparent;white-space:nowrap}
+#deskLang .alangs button.on{border-color:var(--acc);color:var(--ink);font-weight:600}
 #desk .dfeat{list-style:none;margin:20px 0 0;padding:0;text-align:left;color:var(--sub);font-size:14px;line-height:1.5}
 #desk .dfeat li{padding:7px 0 7px 22px;position:relative}
 #desk .dfeat li::before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
@@ -1284,6 +1288,7 @@ setTimeout(()=>{const s=document.getElementById('splash');if(s&&s.offsetParent!=
   <p class="sub">小本本是專為手機設計的記帳本，不支援電腦。用手機掃描下面的 QR，或把網址傳到手機，再加到主畫面就能用。</p>
   <div class="dqr"><svg viewBox="-3 -3 35 35" aria-label="QR"><rect x="-3" y="-3" width="35" height="35" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h1v1h-1zM12 0h2v1h-2zM17 0h3v1h-3zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM12 1h2v1h-2zM18 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h4v1h-4zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h5v1h-5zM17 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h3v1h-3zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h4v1h-4zM19 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h5v1h-5zM14 7h1v1h-1zM16 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM13 8h1v1h-1zM16 8h5v1h-5zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h2v1h-2zM0 9h3v1h-3zM4 9h2v1h-2zM8 9h1v1h-1zM10 9h4v1h-4zM16 9h9v1h-9zM28 9h1v1h-1zM0 10h2v1h-2zM3 10h2v1h-2zM6 10h1v1h-1zM9 10h1v1h-1zM13 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM26 10h2v1h-2zM0 11h1v1h-1zM2 11h1v1h-1zM5 11h1v1h-1zM10 11h2v1h-2zM15 11h2v1h-2zM18 11h2v1h-2zM21 11h2v1h-2zM28 11h1v1h-1zM3 12h2v1h-2zM6 12h1v1h-1zM8 12h5v1h-5zM14 12h2v1h-2zM17 12h3v1h-3zM21 12h1v1h-1zM25 12h2v1h-2zM0 13h3v1h-3zM4 13h2v1h-2zM8 13h3v1h-3zM12 13h1v1h-1zM14 13h3v1h-3zM19 13h1v1h-1zM21 13h2v1h-2zM26 13h3v1h-3zM0 14h1v1h-1zM3 14h2v1h-2zM6 14h2v1h-2zM13 14h1v1h-1zM16 14h4v1h-4zM22 14h3v1h-3zM26 14h3v1h-3zM0 15h5v1h-5zM7 15h1v1h-1zM9 15h4v1h-4zM14 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM24 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM2 16h5v1h-5zM9 16h1v1h-1zM11 16h1v1h-1zM14 16h2v1h-2zM18 16h1v1h-1zM24 16h2v1h-2zM27 16h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM7 17h2v1h-2zM10 17h1v1h-1zM12 17h1v1h-1zM14 17h2v1h-2zM17 17h2v1h-2zM20 17h2v1h-2zM23 17h1v1h-1zM25 17h3v1h-3zM0 18h1v1h-1zM2 18h2v1h-2zM5 18h4v1h-4zM11 18h1v1h-1zM13 18h4v1h-4zM18 18h1v1h-1zM20 18h3v1h-3zM24 18h1v1h-1zM26 18h1v1h-1zM2 19h1v1h-1zM8 19h1v1h-1zM10 19h5v1h-5zM16 19h2v1h-2zM20 19h2v1h-2zM26 19h1v1h-1zM1 20h6v1h-6zM8 20h1v1h-1zM10 20h2v1h-2zM13 20h2v1h-2zM16 20h3v1h-3zM20 20h7v1h-7zM8 21h5v1h-5zM16 21h3v1h-3zM20 21h1v1h-1zM24 21h5v1h-5zM0 22h7v1h-7zM8 22h3v1h-3zM14 22h1v1h-1zM17 22h1v1h-1zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM13 23h4v1h-4zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h2v1h-2zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM9 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h5v1h-5zM26 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h2v1h-2zM12 25h1v1h-1zM15 25h3v1h-3zM19 25h1v1h-1zM24 25h2v1h-2zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h2v1h-2zM16 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h2v1h-2zM18 28h3v1h-3zM22 28h2v1h-2zM27 28h1v1h-1z" fill="#111"/></svg></div>
   <button type="button" class="big" id="deskCopy">複製網址</button>
+  <div id="deskLang"></div>
   <ul class="dfeat"><li>幾秒記好一筆，代墊的錢也分得清楚</li><li>八種語言、九種幣別，朋友各用各的</li><li>資料跟著帳號走，換手機也都在</li></ul>
 </div></div>
 <div id="splash" aria-hidden="true"><div id="splash" aria-hidden="true">
@@ -3126,11 +3131,13 @@ function drawLangs(){
 function refreshText(){for(const i of ['date','into','bbudget'])$(i).value=$(i).value;setCat(cat);setKind(kind);screen='';render()}
 $('langBtn').onclick=()=>{drawLangs();fromMenu('langs')};
 collect();applyLang();
+if(window.__desk){const f=()=>{const bar=el('div',null,'alangs');bar.setAttribute('role','group');LANGS.forEach(([k,flag,n])=>{const b=btn(null,k===lang?'on':'',()=>{if(k===lang)return;lang=k;try{localStorage.setItem('xbb-lang',k)}catch(e){}applyLang();f()});b.append(el('i',flag),el('span',n));b.setAttribute('aria-pressed',k===lang);bar.append(b)});$('deskLang').replaceChildren(bar)};f()}
 /* arrive: the app keeps moving in the same direction as the dive */
 const phone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen_.width,screen_.height)<600,screen_=window.screen;
 let entered=false;
 function enter(){
   if(entered)return;entered=true;$('splash').remove();
+  if(window.__desk)return;
   if(moving())for(const n of [$('main'),document.querySelector('nav[aria-label]'),$('open')])n.animate([{opacity:0,scale:.9},{opacity:1,scale:1}],{duration:420,easing:'cubic-bezier(.2,.8,.25,1)'});
   maybeAuth();paintBar();
   setTimeout(()=>intro(),480);
@@ -3348,7 +3355,7 @@ $('setupBtn').onclick=()=>{dropDrawer();startSetup()};
 const RELEASES=[
  {v:11,date:'2026-12-18',title:'多幣別、日文簡中上線，圖表也能點',items:['多幣別：9 種幣別，主要幣別依語言預設，記帳時可以單筆切換','新增日文和簡體中文，共八種語言；第一次進來會偵測手機語言，登入、驗證信也一起換','分析頁的圖表可以點或長按，圓餅、長條、數字方塊都會浮出細節','分析頁新增月報和年度回顧','新增紀錄改問「這筆錢是…」：我自己花的／我幫別人付／別人幫我付','拆帳更靈活：可以填自己的份、每人金額不同、部分結清、退款','同名店家自動合併，分析頁多了「常去的地方」','開場畫面會跟著外觀換樣子','分享網址有預覽圖，也可以用 btsai19.github.io/xiaobenben/?add 加一個點一下就記帳的圖示']},
  {v:8,date:'2026-12-17',title:'小本本上線：帳號、雲端同步、多款外觀',items:['帳本與子帳本、代墊和借款，支援八種語言','建立帳號後換裝置資料跟著你，離線也能記帳','十一種外觀主題加任意顏色調色盤，有新手教學','加到主畫面的安裝教學：選單 → 安裝到裝置']}];
-const LATEST=RELEASES[0].v,BUILD='2026.12.18w';
+const LATEST=RELEASES[0].v,BUILD='2026.12.18x';
 function logCard(r,fresh){
   const c=el('article',null,'log'+(fresh?' new':'')),h=el('header'),u=el('ul');
   h.append(el('b',T(r.title)));if(fresh)h.append(el('em','NEW'));h.append(el('small',dfmt(r.date,{month:'short',day:'numeric'})));
