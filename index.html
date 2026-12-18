@@ -1319,7 +1319,7 @@ setTimeout(()=>{const s=document.getElementById('splash');if(s&&s.offsetParent!=
   <div id="deskLang"></div>
   <ul class="dfeat"><li>幾秒記好一筆，代墊的錢也分得清楚</li><li>八種語言、九種幣別，朋友各用各的</li><li>資料跟著帳號走，換手機也都在</li></ul>
  </div></div>
-<div id="splash" aria-hidden="true"><div id="splash" aria-hidden="true">
+<div id="splash" aria-hidden="true">
   <div class="glow"></div><div class="sdeco"></div>
   <div class="stage">
     <div class="nbk">
@@ -3383,7 +3383,7 @@ $('setupBtn').onclick=()=>{dropDrawer();startSetup()};
 const RELEASES=[
  {v:11,date:'2026-12-18',title:'多幣別、日文簡中上線，圖表也能點',items:['多幣別：9 種幣別，主要幣別依語言預設，記帳時可以單筆切換','新增日文和簡體中文，共八種語言；第一次進來會偵測手機語言，登入、驗證信也一起換','分析頁的圖表可以點或長按，圓餅、長條、數字方塊都會浮出細節','分析頁新增月報和年度回顧','新增紀錄改問「這筆錢是…」：我自己花的／我幫別人付／別人幫我付','拆帳更靈活：可以填自己的份、每人金額不同、部分結清、退款','同名店家自動合併，分析頁多了「常去的地方」','開場畫面會跟著外觀換樣子','分享網址有預覽圖，也可以用 btsai19.github.io/xiaobenben/?add 加一個點一下就記帳的圖示']},
  {v:8,date:'2026-12-17',title:'小本本上線：帳號、雲端同步、多款外觀',items:['帳本與子帳本、代墊和借款，支援八種語言','建立帳號後換裝置資料跟著你，離線也能記帳','十一種外觀主題加任意顏色調色盤，有新手教學','加到主畫面的安裝教學：選單 → 安裝到裝置']}];
-const LATEST=RELEASES[0].v,BUILD='2026.12.18za';
+const LATEST=RELEASES[0].v,BUILD='2026.12.18zb';
 function logCard(r,fresh){
   const c=el('article',null,'log'+(fresh?' new':'')),h=el('header'),u=el('ul');
   h.append(el('b',T(r.title)));if(fresh)h.append(el('em','NEW'));h.append(el('small',dfmt(r.date,{month:'short',day:'numeric'})));
