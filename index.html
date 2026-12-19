@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>小本本</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -595,6 +595,7 @@ body:not(.home) #toast{bottom:calc(94px + env(safe-area-inset-bottom))}
 .still .steps,.still .swap{transition:none}
 .chips:empty{height:0;padding:0}
 /* opening */
+#splash.skip{display:none!important}
 #splash{position:fixed;inset:0;z-index:50;overflow:hidden;color:var(--sink,#fff);background:var(--sbg,#171e4f)}
 #splash .glow{position:absolute;inset:-30%;--gy:42%;animation:sp-glow 2.4s ease-out both;pointer-events:none}
 #splash .glow::before{content:"";position:absolute;inset:0;background:var(--sglow,conic-gradient(from 0deg at 50% var(--gy),#3b4fc4,#6b3fb8,#2f77d6,#4a3a9a,#3b4fc4));opacity:.5;-webkit-mask-image:radial-gradient(34% 26% at 50% var(--gy),#000 10%,transparent 100%);mask-image:radial-gradient(34% 26% at 50% var(--gy),#000 10%,transparent 100%);animation:sp-spin 18s linear infinite}
@@ -767,7 +768,10 @@ body:not(.home) .cover[data-head=simple] .total{font-size:60px;padding:8px 0 2px
 .hline svg{display:block;width:100%;height:76px;overflow:visible}
 .hline .ax{display:flex;justify-content:space-between;font-size:11px;opacity:.65;margin-top:6px}
 .hbar{display:flex;gap:3px;height:16px;margin:12px 0;border-radius:99px;overflow:hidden;background:#ffffff26}
-.hbar i{display:block;background:#fff}
+.hbar i{display:block;background:#fff;cursor:pointer;transition:opacity .2s,filter .2s}
+.hbar.f i:not(.on){opacity:.4}.hbar.f i.on{filter:brightness(1.12)}
+.hring svg circle{transition:opacity .2s}.hring svg.f circle[stroke-opacity="1"]:not(.on){opacity:.4}
+.keys>div{-webkit-tap-highlight-color:transparent}
 .cover[data-head=cats] .keys{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
 .receipt{position:relative;background:#fffdf7;color:#23263a;border-radius:10px 10px 0 0;padding:14px 18px 12px;margin:6px 6px 10px;text-align:left;font-size:14px}
 .receipt::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:8px;background:linear-gradient(-45deg,transparent 5px,#fffdf7 0) 0 0/12px 8px,linear-gradient(45deg,transparent 5px,#fffdf7 0) 0 0/12px 8px}
@@ -791,7 +795,7 @@ body:not(.home) .cover[data-head=simple] .total{font-size:60px;padding:8px 0 2px
 #device p{margin:0 0 18px;font-size:14px}
 /* phone manners: no text selection or callouts on long-press, no double-tap zoom, no rubber-band */
 html::before{content:"";position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;background:var(--fx,none)}
-html{background:var(--bg);min-height:100%;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{background:var(--bg);min-height:100%;touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg{-webkit-user-drag:none}
@@ -1567,7 +1571,12 @@ document.getElementById('sdate').innerHTML=d.getFullYear()+'<i>/</i>'+z(d.getMon
 let sk='clean',ss='';try{sk=localStorage.getItem('xbb-skin')||'clean';ss=localStorage.getItem('xbb-splash-skin')||'clean';localStorage.setItem('xbb-splash-skin',sk)}catch(e){}
 s.classList.add('sk-'+sk);
 /* a different look from last time always gets the full opening once */
-if(seen===k&&ss===sk)s.classList.add('short')})();
+/* opening animation rules */
+let at=0;try{at=+localStorage.getItem('xbb-splash-at')||0}catch(e){}
+/* same app session (resumed or reloaded without swiping it away): no opening. Reopened after a swipe-away within 24h: short one. Longer: full one. */
+let live='';try{live=sessionStorage.getItem('xbb-live')||'';sessionStorage.setItem('xbb-live','1')}catch(e){}
+const recent=Date.now()-at<864e5&&at<=Date.now()&&ss===sk;
+if(live&&ss===sk)s.classList.add('skip');else if(recent)s.classList.add('short');else try{localStorage.setItem('xbb-splash-at',Date.now())}catch(e){}})();
 </script>
 <main id="main">
 <div class="topbar">
@@ -1886,6 +1895,7 @@ function collect(){
 function applyLang(){root.lang=lang;marked.forEach(f=>f());const ld=document.getElementById('loading');if(ld)ld.textContent=T('讀取中…')}
 try{root.lang=lang;const ld=document.getElementById('loading');if(ld)ld.textContent=T('讀取中…')}catch(e){}
 const $=id=>document.getElementById(id);
+['gesturestart','gesturechange','gestureend'].forEach(e=>addEventListener(e,ev=>ev.preventDefault(),{passive:false}));
 const root=document.documentElement;
 let col=null,records=[],books=[],cfg={mode:'auto',accent:'indigo',motion:true,book:'all',last:''};
 let openName=null,kind='me',tab='all',cat='餐飲',range=null,picked=null,openWho=null,editing=null,editBook=null,timer,fresh=true,shown={},newIds=[],holding=false,expr='',step=1,openCat=null;
@@ -2251,7 +2261,14 @@ function drawHead(rs,spent,grew){
   const cats=()=>{const a=allKeys().map(n=>({n,v:total(spent.filter(r=>catOf(r)===n))})).filter(x=>x.v).sort((x,y)=>y.v-x.v);
     return a.length>4?[...a.slice(0,3),{n:'',v:a.slice(3).reduce((s,x)=>s+x.v,0)}]:a};
   const fade=[1,.68,.46,.3],nameOf=x=>x.n?catName(x.n):T('其餘'),pct=v=>Math.round(v/sum*100)+'%';
-  const keyList=list=>{const k=el('div',null,'keys');list.forEach((x,i)=>{const d=el('div'),m=el('i');m.style.opacity=fade[i];d.append(m,el('span',nameOf(x)),el('b',pct(x.v)));k.append(d)});if(!list.length)k.append(el('div',T('還沒有支出')));return k};
+  const segCol=x=>x.n?color(x.n):'#9aa0ae',segTip=(x,list,parts,node)=>{
+    const cnt=x.n?spent.filter(r=>catOf(r)===x.n).length:spent.length-list.filter(y=>y.n).reduce((a,y)=>a+spent.filter(r=>catOf(r)===y.n).length,0);
+    const i=list.indexOf(x);parts.forEach((p,j)=>p.forEach(n=>n.classList.toggle('on',j===i)));parts.forEach(p=>p.forEach(n=>n.parentElement.classList.add('f')));
+    showTip('h'+(x.n||'rest'),()=>node.getBoundingClientRect(),{color:segCol(x),icon:x.n?icon(x.n):null,title:nameOf(x),big:fmt(x.v,'*'),lines:[[T('佔比'),pct(x.v)],[T('筆數'),T('{0} 筆',cnt)],cnt?[T('平均每筆'),fmt(Math.round(x.v/cnt),'*')]:['','']]});
+    const off=tipOff;tipOff=()=>{off&&off();parts.forEach(p=>p.forEach(n=>{n.classList.remove('on');n.parentElement.classList.remove('f')}))}};
+  const keyList=(list,segs)=>{const k=el('div',null,'keys');list.forEach((x,i)=>{const d=el('div'),m=el('i');m.style.background=segCol(x);d.append(m,el('span',nameOf(x)),el('b',pct(x.v)));
+      if(segs){const parts=list.map((_,j)=>[segs[j]]);tipOn(d,()=>segTip(x,list,parts,segs[i]));d.style.cursor='pointer'}
+      k.append(d)});if(!list.length)k.append(el('div',T('還沒有支出')));return k};
   const anim=(n,frames,delay=0)=>{if(grew&&moving())n.animate(frames,{duration:600,delay,fill:'backwards',easing:'cubic-bezier(.3,1.3,.5,1)'})};
   if(style==='bars'){
     const days=[6,5,4,3,2,1,0].map(n=>shift(t,-n)),v=days.map(d=>total(rs.filter(r=>mine(r)&&r.date===d))),top=Math.max(...v,1),w=el('div',null,'wk');
@@ -2259,10 +2276,11 @@ function drawHead(rs,spent,grew){
     box.append(w);
   }else if(style==='ring'){
     const wrap=el('div',null,'hring'),d=el('div',null,'d'),ring=svg('svg',{viewBox:'0 0 120 120','aria-hidden':'true'}),list=cats();
-    const arc=(len,off,op)=>{const c=svg('circle',{cx:60,cy:60,r:52,fill:'none',stroke:'#fff','stroke-width':13,pathLength:100,'stroke-dasharray':len+' '+(100-len),'stroke-dashoffset':-off,'stroke-opacity':op});ring.append(c);return c};
-    arc(100,0,.14);let off=0;
-    list.forEach((x,i)=>{const p=x.v/sum*100,len=Math.max(p-(list.length>1?1:0),.4);anim(arc(len,off,fade[i]),[{strokeDasharray:'0 100'},{strokeDasharray:len+' '+(100-len)}]);off+=p});
-    d.append(ring,el('div',fmt(sum,'*'),'c'));wrap.append(d,keyList(list));box.append(wrap);
+    const arc=(len,off,op,col)=>{const c=svg('circle',{cx:60,cy:60,r:52,fill:'none',stroke:col||'#fff','stroke-width':13,pathLength:100,'stroke-dasharray':len+' '+(100-len),'stroke-dashoffset':-off,'stroke-opacity':op});ring.append(c);return c};
+    arc(100,0,.14);let off=0;const segs=[];
+    list.forEach((x,i)=>{const p=x.v/sum*100,len=Math.max(p-(list.length>1?1:0),.4),c=arc(len,off,1,segCol(x));segs.push(c);c.style.cursor='pointer';anim(c,[{strokeDasharray:'0 100'},{strokeDasharray:len+' '+(100-len)}]);off+=p});
+    segs.forEach((c,i)=>tipOn(c,()=>segTip(list[i],list,list.map((_,j)=>[segs[j]]),c)));
+    d.append(ring,el('div',fmt(sum,'*'),'c'));wrap.append(d,keyList(list,segs));box.append(wrap);
   }else if(style==='line'){
     const ds=spent.map(r=>r.date).sort(),last=ds.length&&ds[ds.length-1]>t?ds[ds.length-1]:t;
     let start=ds[0]||t;if(start>shift(last,-6))start=shift(last,-6);if(start<shift(last,-59))start=shift(last,-59);
@@ -2276,9 +2294,10 @@ function drawHead(rs,spent,grew){
     const w=el('div',null,'hline');w.append(g,ax);box.append(w);
   }else if(style==='cats'){
     const list=cats(),bar=el('div',null,'hbar');
-    list.forEach((x,i)=>{const m=el('i');m.style.flex=x.v+' 1 0';m.style.opacity=fade[i];bar.append(m)});
+    const segs=[];list.forEach((x,i)=>{const m=el('i');m.style.flex=x.v+' 1 0';m.style.background=segCol(x);segs.push(m);bar.append(m)});
+    segs.forEach((m,i)=>tipOn(m,()=>segTip(list[i],list,list.map((_,j)=>[segs[j]]),m)));
     anim(bar,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}]);
-    box.append(bar,keyList(list));
+    box.append(bar,keyList(list,segs));
   }else if(style==='receipt'){
     const p=el('div',null,'receipt'),line=(a,b,c)=>{const d=el('div',null,c);d.append(el('span',a),el('b',b));return d},list=cats();
     list.forEach(x=>p.append(line(nameOf(x),fmt(x.v,'*'))));
@@ -3519,15 +3538,15 @@ addEventListener('pointermove',e=>{dsk.style.setProperty('--gx',e.clientX+'px');
 addEventListener('pointermove',e=>{const r=dk.getBoundingClientRect();dk.style.setProperty('--mx',(e.clientX-r.left)+'px');dk.style.setProperty('--my',(e.clientY-r.top)+'px');dk.style.setProperty('--tx',((e.clientX/innerWidth-.5)*5).toFixed(2)+'deg');dk.style.setProperty('--ty',((.5-e.clientY/innerHeight)*4).toFixed(2)+'deg')},{passive:true});const dl=$('deskLang'),CH='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';const f=()=>{const bar=el('div',null,'alangs');bar.setAttribute('role','listbox');const cur=LANGS.find(x=>x[0]===lang)||LANGS[0];LANGS.forEach(([k,flag,n])=>{const b=btn(null,k===lang?'on':'',e=>{e.stopPropagation();dl.classList.remove('open');if(k===lang)return;lang=k;try{localStorage.setItem('xbb-lang',k)}catch(e){}applyLang();phLang();f()});b.append(el('i',flag),el('span',n));b.setAttribute('aria-pressed',k===lang);bar.append(b)});const t=btn(null,'lgb',e=>{e.stopPropagation();dl.classList.toggle('open')});t.append(el('i',cur[1]),el('span',cur[2]));t.insertAdjacentHTML('beforeend',CH);t.setAttribute('aria-haspopup','listbox');dl.replaceChildren(t,bar)};f();addEventListener('click',()=>dl.classList.remove('open'));addEventListener('keydown',e=>{if(e.key==='Escape')dl.classList.remove('open')})}
 /* arrive: the app keeps moving in the same direction as the dive */
 const phone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen_.width,screen_.height)<600,screen_=window.screen;
-let entered=false;
+let entered=false;const skipSp=$('splash').classList.contains('skip');
 function enter(){
   if(entered)return;entered=true;$('splash').remove();
   if(window.__desk)return;
-  if(moving())for(const n of [$('main'),document.querySelector('nav[aria-label]'),$('open')])n.animate([{opacity:0,scale:.9},{opacity:1,scale:1}],{duration:420,easing:'cubic-bezier(.2,.8,.25,1)'});
+  if(moving()&&!skipSp)for(const n of [$('main'),document.querySelector('nav[aria-label]'),$('open')])n.animate([{opacity:0,scale:.9},{opacity:1,scale:1}],{duration:420,easing:'cubic-bezier(.2,.8,.25,1)'});
   langAsk();maybeAuth();paintBar();
   setTimeout(()=>intro(),480);
 }
-setTimeout(enter,$('splash').classList.contains('short')?1750:3760);$('splash').onclick=enter;$('deskCopy').onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);$('deskCopy').textContent=T('已複製，傳到手機打開')}catch(e){prompt(T('複製網址'),u)}};
+setTimeout(enter,skipSp?0:$('splash').classList.contains('short')?1750:3760);$('splash').onclick=enter;$('deskCopy').onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);$('deskCopy').textContent=T('已複製，傳到手機打開')}catch(e){prompt(T('複製網址'),u)}};
 
 
 /* ===== first run: setup, then a spotlight tour ===== */
