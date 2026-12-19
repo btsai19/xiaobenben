@@ -775,10 +775,10 @@ body:not(.home) .cover[data-head=simple] .total{font-size:60px;padding:8px 0 2px
 .hring svg circle{transition:opacity .2s}.hring svg.f circle[stroke-opacity="1"]:not(.on){opacity:.4}
 .keys>div{-webkit-tap-highlight-color:transparent}
 .cover[data-head=cats] .keys{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
-.receipt{position:relative;background:#fffdf7;color:#23263a;border-radius:10px 10px 0 0;padding:14px 18px 12px;margin:6px 6px 10px;text-align:left;font-size:14px}
-.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:8px;background:linear-gradient(-45deg,transparent 5px,#fffdf7 0) 0 0/12px 8px,linear-gradient(45deg,transparent 5px,#fffdf7 0) 0 0/12px 8px}
+.receipt{--rb:color-mix(in srgb,currentColor 13%,transparent);position:relative;background:var(--rb);color:inherit;border-radius:10px 10px 0 0;padding:14px 18px 12px;margin:6px 6px 10px;text-align:left;font-size:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:8px;background:linear-gradient(-45deg,transparent 5px,var(--rb) 0) 0 0/12px 8px,linear-gradient(45deg,transparent 5px,var(--rb) 0) 0 0/12px 8px}
 .receipt div{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-family:var(--num)}
-.receipt .sum{border-top:1.5px dashed #c9c6b8;margin-top:8px;padding-top:8px;align-items:baseline;font-weight:700}
+.receipt .sum{border-top:1.5px dashed color-mix(in srgb,currentColor 40%,transparent);margin-top:8px;padding-top:8px;align-items:baseline;font-weight:700}
 .receipt .sum b{font-size:30px}
 
 #headList{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
