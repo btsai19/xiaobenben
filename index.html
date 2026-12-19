@@ -1311,7 +1311,8 @@ html.isdesk #desk{display:flex;position:fixed;inset:0;z-index:999;padding:24px;o
 #desk .dmark img{transition:transform .8s cubic-bezier(.3,1.3,.5,1)}#desk .dmark.flip img{transform:rotateY(360deg) scale(1.15)}
 #desk .dmark span{transition:opacity .3s}#desk .dmark.q span{letter-spacing:.04em;font-weight:500;font-size:12.5px;text-align:left}
 #desk .dqr{cursor:pointer}
-#desk .coin{position:fixed;left:0;top:0;z-index:5;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;pointer-events:none;display:grid;place-items:center;font:800 13px/1 ui-rounded,system-ui,sans-serif;color:#8a5a00;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 55%,#d99a12);box-shadow:inset 0 0 0 2px #ffe58a,0 4px 10px #0006;will-change:transform}
+#desk .coinlayer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+#desk .coin{position:absolute;left:0;top:0;z-index:5;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;pointer-events:none;display:grid;place-items:center;font:800 13px/1 ui-rounded,system-ui,sans-serif;color:#8a5a00;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 55%,#d99a12);box-shadow:inset 0 0 0 2px #ffe58a,0 4px 10px #0006;will-change:transform}
 #dsnd{position:fixed;right:22px;bottom:22px;z-index:6;width:40px;height:40px;border-radius:50%;background:#ffffff10;border:1px solid #ffffff22;display:grid;place-items:center;color:#ffffffb0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #dsnd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #dsnd.off .w{display:none}#dsnd.off{opacity:.55}
@@ -1351,8 +1352,8 @@ html:not(.isdesk) #dsnd{display:none}
 #desk .ph-amt>span:first-child{font-size:20px;opacity:.5;margin-right:4px}
 #desk .ph-amt .caret{width:2px;height:28px;margin-left:2px;align-self:center;background:var(--a1);animation:ph-caret .7s steps(1) infinite}
 @keyframes ph-caret{50%{opacity:0}}
-#desk .ph-stg{position:relative;height:236px;overflow:hidden}
-#desk .st{position:absolute;inset:0;transition:translate .35s cubic-bezier(.3,.9,.3,1),opacity .3s}
+#desk .ph-stg{position:relative;height:248px;margin:-6px;overflow:hidden}
+#desk .st{position:absolute;inset:6px;transition:translate .35s cubic-bezier(.3,.9,.3,1),opacity .3s}
 #desk .st2{translate:60% 0;opacity:0}
 #desk .ph-stg[data-st="2"] .st1{translate:-60% 0;opacity:0}
 #desk .ph-stg[data-st="2"] .st2{translate:0 0;opacity:1}
@@ -3427,7 +3428,8 @@ const drawSnd=()=>$('dsnd').classList.toggle('off',!snd);drawSnd();
 $('dsnd').onclick=e=>{e.stopPropagation();snd=!snd;try{localStorage.setItem('xbb-dsound',snd?'1':'0')}catch(x){}drawSnd();if(snd)ding()};
 function ding(){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;[1318.5,1760].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.07);g.gain.linearRampToValueAtTime(.07,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.07+.35);o.connect(g);g.connect(ac.destination);o.start(t+i*.07);o.stop(t+i*.07+.4)})}catch(e){}}
 function coinStep(){for(const o of coins){o.vy+=.42;o.x+=o.vx;o.y+=o.vy;o.r+=o.vr;o.t++;if(o.y>innerHeight-14&&o.vy>0&&o.b<1){o.vy*=-.45;o.b++}o.c.style.transform='translate('+o.x+'px,'+o.y+'px) rotateY('+o.r+'deg)';if(o.y>innerHeight+40||o.t>200){o.c.remove();o.dead=1}}coins=coins.filter(o=>!o.dead);raf=coins.length?requestAnimationFrame(coinStep):0}
-function spawn(x,y){for(let i=0;i<7;i++){const c=document.createElement('i');c.className='coin';c.textContent='$';dsk.append(c);const a=-Math.PI/2+(Math.random()-.5)*1.7,v=6+Math.random()*8;coins.push({c,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*360,vr:(Math.random()-.5)*16,t:0,b:0})}if(!raf)raf=requestAnimationFrame(coinStep)}
+const cLayer=document.createElement('div');cLayer.className='coinlayer';dsk.append(cLayer);
+function spawn(x,y){for(let i=0;i<7;i++){const c=document.createElement('i');c.className='coin';c.textContent='$';cLayer.append(c);const a=-Math.PI/2+(Math.random()-.5)*1.7,v=6+Math.random()*8;coins.push({c,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*360,vr:(Math.random()-.5)*16,t:0,b:0})}if(!raf)raf=requestAnimationFrame(coinStep)}
 dsk.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,.ph-scr'))return;spawn(e.clientX,e.clientY);ding()});
 const url=location.origin+location.pathname,msg=()=>T('請用手機打開小本本：')+url;
 $('dsMail').href='mailto:?subject='+encodeURIComponent('小本本')+'&body='+encodeURIComponent(msg());
