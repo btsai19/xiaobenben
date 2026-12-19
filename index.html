@@ -879,6 +879,9 @@ html:has(#splash.sk-dev),html:has(#splash.sk-dev) body{background:#07060a}
 :root[data-skin=neon] .pv{background:#07070f}
 .pvh{background:var(--al);color:#fff;text-align:center;padding:10px 12px 12px;border-radius:0 0 22px 22px}
 .pvh small{display:block;font-size:11px;opacity:.8}.pvh b{font:700 30px/1.2 var(--num)}
+.dhead.pvh{text-align:left;padding:calc(22px + env(safe-area-inset-top)) 20px 22px}
+.dhead.pvh b{font:700 22px/1.25 inherit;font-family:inherit}
+:root[data-skin=glass] .dhead.pvh{margin:8px 12px 0;padding-top:20px}
 .pv .daycard{margin:9px 12px 0;overflow:hidden;background:var(--card);border-radius:14px}
 .pv .dh{padding:4px 10px}.pv .dh b{font-size:16px}
 .pv .rec{padding:6px 10px;font-size:13px;gap:8px}.pv .ic{width:26px;height:26px;border-radius:9px}.pv .ic svg{width:15px;height:15px}
@@ -1673,7 +1676,7 @@ if(live&&ss===sk)s.classList.add('skip');else if(recent)s.classList.add('short')
 </dialog>
 
 <dialog id="drawer" aria-label="選單">
-  <div class="dhead"><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="pg" x="9" y="5" width="30" height="38" rx="6"/><path class="sp" d="M15 5h0v38"/><path class="ln" d="M22 15h11M22 22h11M22 29h6"/><circle class="co" cx="36" cy="37" r="9"/><path class="ck" d="M31.5 37l3 3 6-6" pathLength="1"/></svg></div><div><b>小本本</b><span id="dmail"></span></div></div>
+  <div class="dhead pvh"><div class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#5a3fe6"/><rect width="512" height="512" rx="116" fill="#ff9ad5" opacity=".14"/><g transform="translate(256 256) scale(.84) translate(-256 -256)"><g transform="rotate(-10 256 256)"><path d="M130 86Q130 66 150 66L362 66Q382 66 382 86L382 430L368.0 446L354.0 430L340.0 446L326.0 430L312.0 446L298.0 430L284.0 446L270.0 430L256.0 446L242.0 430L228.0 446L214.0 430L200.0 446L186.0 430L172.0 446L158.0 430L144.0 446L130.0 430Z" fill="#fff" stroke="none"/><rect x="174" y="116" width="164" height="18" rx="9" fill="#5b3fe0" stroke="none"/><g fill="#ddd5fb" stroke="none"><rect x="174" y="168" width="104" height="13" rx="6.5"/><rect x="174" y="198" width="132" height="13" rx="6.5"/><rect x="174" y="228" width="84" height="13" rx="6.5"/></g><rect x="174" y="292" width="60" height="18" rx="9" fill="#5b3fe0" stroke="none"/><rect x="250" y="288" width="88" height="26" rx="13" fill="#5b3fe0" stroke="none"/><circle cx="336" cy="372" r="62" fill="#ffc42e" stroke="#fff" stroke-width="3"/><path d="M311 374l19 19 36-41" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg></div><div><b>小本本</b><span id="dmail"></span></div></div>
   <nav>
     <h3 class="dsec">設定</h3>
     <button id="catBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>分類</button>
