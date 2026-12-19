@@ -3522,7 +3522,7 @@ function enter(){
   if(entered)return;entered=true;$('splash').remove();
   if(window.__desk)return;
   if(moving())for(const n of [$('main'),document.querySelector('nav[aria-label]'),$('open')])n.animate([{opacity:0,scale:.9},{opacity:1,scale:1}],{duration:420,easing:'cubic-bezier(.2,.8,.25,1)'});
-  maybeAuth();paintBar();
+  langAsk();maybeAuth();paintBar();
   setTimeout(()=>intro(),480);
 }
 setTimeout(enter,$('splash').classList.contains('short')?1750:3760);$('splash').onclick=enter;$('deskCopy').onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);$('deskCopy').textContent=T('已複製，傳到手機打開')}catch(e){prompt(T('複製網址'),u)}};
@@ -3606,14 +3606,13 @@ function langAsk(){if(window.__desk)return;
   if(hadLang||document.getElementById('langAsk'))return;
   const L=LANGS.find(l=>l[0]===lang)||LANGS[1],t=ASK[L[0]],c=CURLANG[L[0]]||'USD',d=document.createElement('dialog');
   d.id='langAsk';d.lang=L[0];
-  const keep=()=>{try{localStorage.setItem('xbb-lang',L[0])}catch(e){}hadLang=true;d.close();d.remove()};
+  const keep=()=>{try{localStorage.setItem('xbb-lang',L[0])}catch(e){}hadLang=true;d.close();d.remove();maybeAuth()};
   const flag=el('div',L[1],'lflag'),h=el('h2',t[0]),p=el('p',t[1].replace('{0}',(HOMESYM[c]||CURS[c][1]).trim()+' '+c)),go=btn(t[2],'big',keep);
   const bar=el('div',null,'alangs');
   LANGS.forEach(([k,f,n])=>{const b=btn(null,k===L[0]?'on':'',()=>{if(k===L[0])return keep();try{localStorage.setItem('xbb-lang',k)}catch(e){}location.reload()});b.append(el('i',f),el('span',n));b.lang=k;bar.append(b)});
   d.append(flag,h,p,go,el('div',t[3],'other'),bar);d.addEventListener('cancel',e=>{e.preventDefault()});
   document.body.append(d);d.showModal();
 }
-setTimeout(langAsk,250);
 const STOPS=[
   {at:'home',sel:'.newb',t:'先開一本帳本',p:'點發亮的「＋」，建好之後教學會接著走。',skip:()=>tops().length>0,done:()=>tops().length>0,go:'幫我打開'},
   {at:'home',sel:'.cardwrap',t:'這是你的帳本',p:'點一下打開。長按可以分享、換封面或刪除。',skip:()=>!$('list').querySelector('.cardwrap')},
@@ -3949,7 +3948,7 @@ const APP_URL='https://btsai19.github.io/xiaobenben/';
 /* the verification page offers a "continue" link back to the app; if that address is ever refused, send the plain mail */
 async function sendVerMail(u){auth.languageCode=FBLANG[lang]||'en';try{await u.sendEmailVerification({url:APP_URL})}catch(e){if(/continue-uri/.test(e&&e.code||''))await u.sendEmailVerification();else throw e}}
 let auth=null,db=null,needAuth=false,signingOut=false,syncState='ok',amode='new',aemail='',abusy=false;
-function maybeAuth(){if(needAuth&&entered&&!$('device').open&&!$('auth').open){drawAuth();$('auth').showModal()}}
+function maybeAuth(){if(needAuth&&entered&&!$('langAsk')&&!$('device').open&&!$('auth').open){drawAuth();$('auth').showModal()}}
 $('device').addEventListener('close',maybeAuth);
 $('auth').addEventListener('cancel',e=>e.preventDefault());
 $('auth').addEventListener('close',()=>setTimeout(maybeAuth));
