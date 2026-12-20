@@ -2181,7 +2181,14 @@ addEventListener('touchmove',e=>{if(window.__rdrag&&e.cancelable)e.preventDefaul
 function moveRec(r,dir){
   const day=records.filter(x=>x.date===r.date&&inBook(x,scopeId())),i=day.findIndex(x=>x.id===r.id),o=day[i+dir];
   if(!o)return;const a=okey(r),b=okey(o);
-  Promise.all([col.doc(r.id).update({ord:b===a?b+dir*-1:b}),col.doc(o.id).update({ord:a})]).then(()=>toast(T(dir<0?'已往上移':'已往下移')),fail);
+  const go=()=>Promise.all([col.doc(r.id).update({ord:b===a?b+dir*-1:b}),col.doc(o.id).update({ord:a})]).then(()=>toast(T(dir<0?'已往上移':'已往下移')),fail);
+  const q=id=>document.querySelector('.daycard .swipe[data-id="'+id+'"]'),er=q(r.id),eo=q(o.id);
+  if(!er||!eo||!moving())return go();
+  const hr=er.offsetHeight,ho=eo.offsetHeight,ease='cubic-bezier(.3,.9,.3,1)',d=300;
+  er.style.position='relative';er.style.zIndex=5;eo.style.position='relative';
+  er.animate([{transform:'none',boxShadow:'0 0 0 #0000'},{transform:'translateY('+(dir*ho/2)+'px) scale(1.03)',boxShadow:'0 12px 24px -8px #0007',offset:.5},{transform:'translateY('+(dir*ho)+'px)',boxShadow:'0 0 0 #0000'}],{duration:d,easing:ease,fill:'forwards'});
+  eo.animate([{transform:'none'},{transform:'translateY('+(-dir*hr)+'px)'}],{duration:d,easing:ease,fill:'forwards'});
+  hap(8);setTimeout(go,d+10);
 }
 function recMenu(r,at){
   const day=records.filter(x=>x.date===r.date&&inBook(x,scopeId())),di=day.findIndex(x=>x.id===r.id);
