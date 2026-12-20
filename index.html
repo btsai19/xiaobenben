@@ -2740,10 +2740,10 @@ $('bbudget').onclick=()=>askNumber(T('預算'),$('bbudget').value,v=>{$('bbudget
 /* entry sheet: keypad, then details */
 const value=()=>expr.split('+').reduce((s,x)=>s+(+x||0),0);
 function paint(bump){
-  const c=ec(),d=cdec(c),v=Math.round(value()*10**d)/10**d,txt=expr.includes('+')||!expr?csym(c)+v.toLocaleString('en-US',{maximumFractionDigits:d}):typedText(csym(c),expr,d);
+  const c=ec(),d=cdec(c),v=Math.round(value()*10**d)/10**d,txt=!expr?csym(c)+'-':expr.includes('+')?csym(c)+v.toLocaleString('en-US',{maximumFractionDigits:d}):typedText(csym(c),expr,d);
   $('curBtn').textContent=c+' ▾';$('curBtn').disabled=!!editing;
   $('amtBtn').textContent=txt;const tail=el('span',txt.slice(-1));$('amtView').replaceChildren(txt.slice(0,-1),tail);
-  if(bump&&moving())tail.animate([{transform:'translateY(-45%) scale(1.5)',opacity:.2},{transform:'translateY(6%) scale(.95)',opacity:1,offset:.7},{transform:'none'}],{duration:260,easing:'ease-out'});$('amtView').classList.toggle('zero',!v);
+  if(bump&&moving())tail.animate([{transform:'translateY(-45%) scale(1.5)',opacity:.2},{transform:'translateY(6%) scale(.95)',opacity:1,offset:.7},{transform:'none'}],{duration:260,easing:'ease-out'});$('amtView').classList.toggle('zero',!expr);
   $('sum').textContent=expr.includes('+')?expr.replace(/\+/g,' + '):'';
 }
 function press(k){
